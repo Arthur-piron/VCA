@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Badge, Button, Card, EtatVide, Envoyer, Input } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Input, Select, Titre } from "@/components/ui";
 import { dateFr, inactif } from "@/app/materiel/commun";
 import { getContexte } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
@@ -32,10 +32,10 @@ export default async function PageDemandes({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-4xl">
-        <span className="surligne">Demandes</span> à l’espace
-      </h1>
-      {erreur && <p role="alert" className="font-semibold text-terracotta">Impossible : vérifiez les champs et vos droits.</p>}
+      <Titre icone="message" sousTitre={active.nom}>
+        Demandes à l’espace
+      </Titre>
+      {erreur && <Alerte ton="erreur">Impossible : vérifie les champs et tes droits.</Alerte>}
       {data.length === 0 && <EtatVide>Aucune demande.</EtatVide>}
       {data.map((d) => {
         const [libelle, ton] = STATUTS[d.statut as keyof typeof STATUTS];
@@ -63,14 +63,11 @@ export default async function PageDemandes({ searchParams }: { searchParams: Pro
       {bureau && (
         <Card>
           <form action={deposer} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 font-semibold">
-              Type
-              <select name="type" className="rounded-bouton border border-brun bg-papier px-3 py-2">
-                <option value="salle">Salle</option>
-                <option value="subvention">Subvention</option>
-                <option value="autre">Autre</option>
-              </select>
-            </label>
+            <Select id="type" label="Type" name="type">
+              <option value="salle">Salle</option>
+              <option value="subvention">Subvention</option>
+              <option value="autre">Autre</option>
+            </Select>
             <Input id="objet" name="objet" label={`Demande de ${active.nom}`} required maxLength={500} />
             <Envoyer>Envoyer la demande</Envoyer>
           </form>
