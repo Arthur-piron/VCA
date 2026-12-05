@@ -6,10 +6,10 @@ import { Button, Mascotte, Modal } from "@/components/ui";
 const CLE = "passation-visite-vue";
 
 const ETAPES = [
-  { titre: "Bienvenue sur Passation", texte: "La mémoire de votre asso, transmise d'un bureau à l'autre. Un tour rapide en 4 étapes." },
-  { titre: "Le cloud et le wiki", texte: "Déposez vos documents dans le cloud, puis retrouvez les procédures dans le wiki de l'espace." },
-  { titre: "L'assistant", texte: "Posez vos questions en langage naturel : il répond à partir des documents de votre asso." },
-  { titre: "La passation", texte: "Au changement de bureau, préparez les fiches de poste et suivez la transmission, tâche par tâche." },
+  { titre: "Bienvenue sur Passation", texte: "La mémoire de ton asso, transmise d'un bureau à l'autre. Un tour rapide en 4 étapes." },
+  { titre: "Le cloud et le wiki", texte: "Dépose tes documents dans le cloud, puis retrouve les procédures dans le wiki de l'espace." },
+  { titre: "L'assistant", texte: "Pose tes questions en langage naturel : il répond à partir des documents de ton asso." },
+  { titre: "La passation", texte: "Au changement de bureau, prépare les fiches de poste et suis la transmission, tâche par tâche." },
 ];
 
 export function VisiteGuidee() {
