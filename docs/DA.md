@@ -8,9 +8,9 @@ Référence stricte : `docs/da/Pitch AssoHub.pdf` (nom produit : **AssoHUB**).
 | `fond` | #F4EADD | fond de page |
 | `papier` | #FCF4ED | cartes, champs |
 | `brun` | #3B2A20 | texte, bordures, fond des sections sombres |
-| `terracotta` | #B9532F | accent principal, sous-titres, bouton primaire |
+| `terracotta` | #a84826 | accent principal, sous-titres, bouton primaire |
 | `moutarde` | #EDB052 | surlignage, accent sur fond brun |
-| `sauge` | #7C8455 | accent secondaire, succès |
+| `sauge` | #646b41 | accent secondaire, succès |
 | `sable` | #E2C0A0 | aplats doux, mascottes |
 
 Pas d'autres couleurs, pas de dégradés, pas de violet/bleu (la capture d'écran du PDF n'est pas une référence).
