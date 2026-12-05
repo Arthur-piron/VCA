@@ -7,6 +7,7 @@ import { publierSurDiscord, supprimerEvenement } from "../actions";
 import { formaterPeriode } from "../dates";
 import { gereEvenement, lireEvenement } from "../donnees";
 import { ongletsEvenement } from "../onglets";
+import { Campagne } from "./Campagne";
 import { PostsSociaux } from "./PostsSociaux";
 import { LiensAgenda } from "../../calendrier/ical/LiensAgenda";
 import { Checklist } from "./checklist/Checklist";
@@ -70,6 +71,7 @@ export default async function PageEvenement({
         </form>
       )}
       {gere && <PostsSociaux evenementId={evenement.id} />}
+      {gere && <Campagne evenementId={evenement.id} />}
       {erreur === "copie" && (
         <Alerte ton="erreur">Événement créé, mais la checklist ou le budget n&apos;ont pas pu être entièrement repris.</Alerte>
       )}
