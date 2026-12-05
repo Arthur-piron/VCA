@@ -36,6 +36,11 @@ export default async function PageAsso({
       <Link href={`/espaces/${espace.slug}`} className="text-sm underline">
         ← {espace.nom}
       </Link>
+      {(moi?.role === "bureau" || moi?.role === "admin_espace") && (
+        <Link href={`/espaces/${espace.slug}/${asso.slug}/parametres`} className="ml-3 text-sm underline">
+          Paramètres
+        </Link>
+      )}
       <h1 className="mt-2 text-4xl">
         <span className="surligne">{asso.nom}</span>
       </h1>

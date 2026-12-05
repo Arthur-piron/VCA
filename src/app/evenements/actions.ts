@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireMember } from "@/lib/auth";
 import { analyserCreneau } from "@/lib/calendrier";
-import { creerEvenementProgramme, envoyerMessage, publicationManquantes } from "@/lib/discord";
+import { creerEvenementProgramme, envoyerMessage, publicationManquantes, webhookAsso } from "@/lib/discord";
 import { createClient } from "@/lib/supabase/server";
 import { formaterPeriode, isoVersParis, parisVersIso } from "./dates";
 import { gereEvenement, lireEvenement } from "./donnees";
@@ -121,13 +121,15 @@ export async function publierSurDiscord(id: string) {
   if (!(await gereEvenement(evenement))) retour("droits");
 
   const infos = { ...evenement, asso: evenement.assos?.nom ?? null };
+  // Webhook propre à l'asso s'il existe, sinon celui de l'environnement.
+  const webhook = await webhookAsso(evenement.asso_id);
   const supabase = await createClient();
   let echec = false;
   // Discord refuse de programmer un événement déjà commencé.
   const commence = Date.parse(evenement.debut) <= Date.now();
 
   for (const [colonne, publier] of [
-    ["discord_message_id", envoyerMessage],
+    ["discord_message_id", (e: typeof infos) => envoyerMessage(e, webhook)],
     ["discord_event_id", creerEvenementProgramme],
   ] as const) {
     if (evenement[colonne] || (commence && colonne === "discord_event_id")) continue;
@@ -144,7 +146,7 @@ export async function publierSurDiscord(id: string) {
     }
   }
 
-  if (echec) retour(publicationManquantes().length ? "config" : "echec");
+  if (echec) retour(publicationManquantes(webhook).length ? "config" : "echec");
   revalidatePath("/evenements");
   retour(commence && !evenement.discord_event_id ? "passe" : "ok");
 }
