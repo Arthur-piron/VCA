@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { Alerte, Card, Envoyer, Input, Titre } from "@/components/ui";
-import { changerMotDePasse, changerNom } from "@/lib/auth/compte";
+import { Alerte, Card, Confirmer, Envoyer, Input, Titre } from "@/components/ui";
+import { changerMotDePasse, changerNom, supprimerMonCompte } from "@/lib/auth/compte";
 import { createClient } from "@/lib/supabase/server";
 
 const MESSAGES: Record<string, { texte: string; erreur?: boolean }> = {
@@ -13,6 +13,10 @@ const MESSAGES: Record<string, { texte: string; erreur?: boolean }> = {
   court: { texte: "Le nouveau mot de passe doit faire au moins 8 caractères.", erreur: true },
   different: { texte: "Les deux saisies du nouveau mot de passe sont différentes.", erreur: true },
   actuel: { texte: "Le mot de passe actuel est incorrect.", erreur: true },
+  "suppr-demo": { texte: "Ce compte de démonstration ne peut pas être supprimé.", erreur: true },
+  "suppr-email": { texte: "L'e-mail saisi ne correspond pas à ton compte : rien n'a été supprimé.", erreur: true },
+  "suppr-admin": { texte: "Tu es le seul admin d'un espace : passe la main à quelqu'un d'autre avant de supprimer ton compte.", erreur: true },
+  "suppr-echec": { texte: "La suppression a échoué. Réessaie plus tard.", erreur: true },
   echec: { texte: "L'enregistrement a échoué. Choisis un autre mot de passe ou réessaie.", erreur: true },
 };
 

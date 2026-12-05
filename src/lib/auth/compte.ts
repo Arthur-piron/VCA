@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { verifierNouveau } from "./mot-de-passe";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { compteDemo, emailConfirme } from "./suppression";
 
 async function utilisateur() {
   const supabase = await createClient();
@@ -56,4 +58,29 @@ export async function changerMotDePasse(formData: FormData) {
   if (error) redirect("/compte?etat=echec");
   boite.delete("recuperation");
   redirect("/compte?etat=mot-de-passe");
+}
+
+export async function supprimerMonCompte(formData: FormData) {
+  const { supabase, user } = await utilisateur();
+  if (compteDemo(user.email)) redirect("/compte?etat=suppr-demo");
+  if (!emailConfirme(String(formData.get("email") ?? ""), user.email)) redirect("/compte?etat=suppr-email");
+  const admin = createAdminClient();
+  // Seul admin d'un espace : il faut d'abord passer la main.
+  const { data: mesAdmins } = await admin.from("membres").select("espace_id").eq("user_id", user.id).eq("role", "admin_espace");
+  for (const { espace_id } of mesAdmins ?? []) {
+    const { count } = await admin
+      .from("membres")
+      .select("id", { count: "exact", head: true })
+      .eq("espace_id", espace_id)
+      .eq("role", "admin_espace")
+      .neq("user_id", user.id);
+    if (!count) redirect("/compte?etat=suppr-admin");
+  }
+  const { error } = await admin.auth.admin.deleteUser(user.id);
+  if (error) {
+    console.error("suppression compte", error.message);
+    redirect("/compte?etat=suppr-echec");
+  }
+  await supabase.auth.signOut();
+  redirect("/connexion");
 }
