@@ -2,14 +2,9 @@ import { AppLayout } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { Passation, type PassationData } from "./Passation";
+import { LIENS } from "@/app/wiki/liens";
 import { Demarrer } from "./Demarrer";
 
-const LIENS = [
-  { href: "/espaces", label: "Espace" },
-  { href: "/wiki", label: "Wiki" },
-  { href: "/assistant", label: "Assistant" },
-  { href: "/passation", label: "Passation" },
-];
 
 export default async function PagePassation() {
   const m = await requireMember();
@@ -22,7 +17,7 @@ export default async function PagePassation() {
   return (
     <AppLayout liens={LIENS}>
       <h1 className="mb-2 text-4xl">Passation</h1>
-      <p className="mb-6 text-brun/80">Checklist par poste, entretien guidé avec le sortant, fiche de poste.</p>
+      <p className="mb-6 text-brun/80">Checklist par poste, entretien guidé avec le sortant, fiche de poste. <a className="underline" href="/passation/cloture">Clôturer une passation</a></p>
       {!peut ? (
         <p>Réservé au bureau et aux anciens.</p>
       ) : (
