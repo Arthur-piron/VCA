@@ -1,24 +1,4 @@
-export const LIENS = [
-  { href: "/accueil", label: "Accueil" },
-  { href: "/recherche", label: "Recherche" },
-  { href: "/notifications/centre", label: "Notifications" },
-  { href: "/espaces", label: "Espace" },
-  { href: "/modules", label: "Modules" },
-  { href: "/cloud", label: "Cloud" },
-  { href: "/wiki", label: "Wiki" },
-  { href: "/assistant", label: "Assistant" },
-  { href: "/evenements", label: "Événements" },
-  { href: "/calendrier", label: "Calendrier" },
-  { href: "/reunions", label: "Réunions" },
-  { href: "/taches", label: "Tâches" },
-  { href: "/entraide", label: "Entraide" },
-  { href: "/demandes", label: "Demandes" },
-  { href: "/annonces", label: "Annonces" },
-  { href: "/passation", label: "Passation" },
-  { href: "/brief", label: "Brief" },
-  { href: "/journal", label: "Journal" },
-  { href: "/partenaires", label: "Partenaires" },
-  { href: "/tresorerie", label: "Trésorerie" },
-  { href: "/sante", label: "Santé" },
-  { href: "/aide", label: "Aide" },
-];
+import { MODULES } from "@/lib/modules";
+
+/** Liste plate de toutes les entrées du registre : pour les pages qui passent encore `liens` à AppLayout. */
+export const LIENS = MODULES.map((m) => ({ href: m.routes[0], label: m.nom, icone: m.icone, aussi: m.routes.slice(1) }));

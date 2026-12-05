@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { LIENS } from "@/app/wiki/liens";
 import { Icone, type NomIcone } from "@/components/ui/Icone";
+import { MODULES } from "@/lib/modules";
 import { contient, nettoyer } from "@/lib/recherche/texte";
 import type { Section } from "./types";
 
@@ -17,15 +17,16 @@ const ACTIONS: Entree[] = [
   { href: "/passation", titre: "Préparer la passation", icone: "fleche" },
 ];
 
-const PAGES: Entree[] = LIENS.filter((l) => l.href !== "/recherche").map((l) => ({
-  href: l.href,
-  titre: l.label,
-  icone: "fleche",
+const PAGES: Entree[] = MODULES.filter((m) => m.id !== "recherche").map((m) => ({
+  href: m.routes[0],
+  titre: m.nom,
+  detail: m.description,
+  icone: m.icone,
 }));
 
 const ICONES: Record<string, NomIcone> = { Documents: "document", Wiki: "livre", Membres: "personnes" };
 
-/** Lanceur plein écran : Ctrl+K (ou ⌘K), ou le lien « Recherche » du menu. */
+/** Lanceur plein écran : Ctrl+K (ou ⌘K), le bouton de l'en-tête (événement `palette:ouvrir`) ou un lien /recherche. */
 export function Palette() {
   const router = useRouter();
   const fenetre = useRef<HTMLDialogElement>(null);
@@ -54,9 +55,11 @@ export function Palette() {
       ouvrir();
     };
     window.addEventListener("keydown", clavier);
+    window.addEventListener("palette:ouvrir", ouvrir);
     document.addEventListener("click", clic, true);
     return () => {
       window.removeEventListener("keydown", clavier);
+      window.removeEventListener("palette:ouvrir", ouvrir);
       document.removeEventListener("click", clic, true);
     };
   }, []);

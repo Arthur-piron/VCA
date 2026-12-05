@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
+import { Icone } from "@/components/ui/Icone";
 import { seDeconnecter } from "@/lib/auth/actions";
 import { getContexte } from "@/lib/espaces";
 import { choisirAsso } from "@/lib/espaces/actions";
+import { BoutonRecherche } from "./BoutonRecherche";
 
-/** En-tête commun à toutes les pages connectées : asso active et déconnexion. */
+/** En-tête commun à toutes les pages connectées : asso active, recherche, notifications, compte et déconnexion. */
 export async function Entete() {
   const { mesAssos, active } = await getContexte();
   return (
@@ -33,6 +35,14 @@ export async function Entete() {
         <span />
       )}
       <div className="flex flex-wrap items-center gap-3">
+        <BoutonRecherche />
+        <Link
+          href="/notifications/centre"
+          className="flex items-center gap-1 rounded-bouton px-2 py-2 font-semibold hover:bg-sable"
+        >
+          <Icone nom="cloche" />
+          <span className="sr-only sm:not-sr-only">Notifications</span>
+        </Link>
         <Link href="/compte" className="font-semibold underline">
           Mon compte
         </Link>
