@@ -32,3 +32,7 @@ Travail direct sur `main`, sans PR ni branche, commits Conventional Commits. Cha
 - Rattrapage des résumés pour les anciens documents (`resumerDocumentsManquants`, non branché).
 - Export et suppression de compte RGPD (T164), tests e2e (T194), doc d'architecture (T168), correction des hex dans `docs/DA.md` (le code fait foi : terracotta `#a84826`, sauge `#646b41`).
 - Recette navigateur complète non faite cette nuit.
+
+## Alerte déploiement
+
+À la fin de la nuit, https://assohub.vercel.app servait encore une ancienne version : `/` affichait l'ancienne landing, `/fonctionnalites` et `/api/public/evenements` répondaient 307 et 404, alors que `main` est poussé et que le build local passe. Je n'ai pas accès à Vercel : vérifie dans le tableau de bord Vercel le dernier déploiement (build en échec, déploiement Git désactivé ou en attente). Le check « Supabase Preview » est en échec (« Remote migration versions not found in local migrations directory ») : sans lien avec le code, la base distante a des versions de migration absentes du dépôt.
