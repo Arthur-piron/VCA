@@ -2,7 +2,7 @@
 
 Le module de l'AssoHub qui transmet le BDE d'une année à l'autre : documents, comptes, événements et assistant sourcé pour que la nouvelle équipe ne reparte pas de zéro.
 
-**Démo en ligne :** à compléter (lien Vercel)
+**Démo en ligne :** https://assohub.vercel.app
 **Présentation :** `docs/pitch/slides.md`
 
 ## Lancer en local
