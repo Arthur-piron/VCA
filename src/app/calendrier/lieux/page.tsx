@@ -1,8 +1,8 @@
-import Link from "next/link";
-import { Button, Card, Input } from "@/components/ui";
+import { Alerte, Button, Card, EtatVide, Input, Onglets, Titre } from "@/components/ui";
 import { formaterPeriode } from "@/app/evenements/dates";
 import { assosGerables, membreActif, peutGerer } from "@/app/evenements/donnees";
 import { createClient } from "@/lib/supabase/server";
+import { ONGLETS_CALENDRIER } from "../onglets";
 import { ajouterLieu, annuler } from "./actions";
 import { Reserver } from "./Reserver";
 
@@ -24,15 +24,13 @@ export default async function PageLieux({ searchParams }: { searchParams: Promis
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <Link href="/calendrier" className="font-semibold text-terracotta">
-        ← Calendrier
-      </Link>
-      <h1 className="text-3xl md:text-4xl">
-        Salles et <span className="surligne">lieux</span>
-      </h1>
-      {erreur && <p role="alert" className="font-semibold text-terracotta">L&apos;action n&apos;a pas été enregistrée : vérifiez la saisie et vos droits.</p>}
-      {(lieux.error || reservations.error) && <p className="font-semibold text-terracotta">Les réservations sont momentanément indisponibles.</p>}
-      {lieux.data?.length === 0 && <p>Aucun lieu enregistré pour le moment.</p>}
+      <div>
+        <Titre icone="calendrier" sousTitre="Salles et réservations">Lieux</Titre>
+        <Onglets label="Calendrier" onglets={ONGLETS_CALENDRIER} actif="/calendrier/lieux" />
+      </div>
+      {erreur && <Alerte ton="erreur">L&apos;action n&apos;a pas été enregistrée : vérifie la saisie et tes droits.</Alerte>}
+      {(lieux.error || reservations.error) && <Alerte ton="erreur">Les réservations sont momentanément indisponibles.</Alerte>}
+      {lieux.data?.length === 0 && <EtatVide>Aucun lieu enregistré pour le moment.</EtatVide>}
       {lieux.data?.map((l) => {
         const siennes = reservations.data?.filter((r) => r.lieu_id === l.id) ?? [];
         return (

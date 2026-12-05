@@ -44,7 +44,7 @@ export async function reserver(_etat: EtatReservation, f: FormData): Promise<Eta
   const assos = await assosGerables(membre);
   const debut = parisVersIso(valeurs.debut);
   const fin = parisVersIso(valeurs.fin);
-  if (!assos.some((a) => a.id === valeurs.asso_id)) return echec("Vous n'avez pas le droit de réserver pour cette asso.");
+  if (!assos.some((a) => a.id === valeurs.asso_id)) return echec("Tu n'as pas le droit de réserver pour cette asso.");
   if (!valeurs.motif || !debut || !fin) return echec("Le motif, le début et la fin sont obligatoires.");
   if (fin <= debut) return echec("La fin doit être après le début.");
 
@@ -56,7 +56,7 @@ export async function reserver(_etat: EtatReservation, f: FormData): Promise<Eta
     supabase.from("reservations").select("motif, debut, fin, assos(nom)").eq("lieu_id", lieu.id).lt("debut", fin).gt("fin", debut),
     supabase.from("evenements").select("titre, debut, fin, lieu, asso_id, assos(nom)").eq("espace_id", membre.espaceId).lt("debut", fin).gt("fin", debut),
   ]);
-  if (reservations.error || evenements.error) return echec("La vérification des conflits a échoué, réessayez.");
+  if (reservations.error || evenements.error) return echec("La vérification des conflits a échoué, réessaie.");
   const nom = (assos: unknown) => ([assos].flat()[0] as { nom?: string } | null)?.nom ?? "une asso";
   const pris = reservations.data[0];
   if (pris) return echec(`Déjà réservé par ${nom(pris.assos)} : ${pris.motif} (${formaterPeriode(pris.debut, pris.fin)}).`);
@@ -68,7 +68,7 @@ export async function reserver(_etat: EtatReservation, f: FormData): Promise<Eta
   const { error } = await supabase
     .from("reservations")
     .insert({ lieu_id: lieu.id, asso_id: valeurs.asso_id, motif: valeurs.motif, debut, fin, created_by: membre.userId });
-  if (error) return echec(error.code === "23P01" ? "Ce créneau vient d'être réservé." : "La réservation a échoué, réessayez.");
+  if (error) return echec(error.code === "23P01" ? "Ce créneau vient d'être réservé." : "La réservation a échoué, réessaie.");
   revalidatePath(PAGE);
   redirect(PAGE);
 }

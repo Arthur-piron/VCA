@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Badge, Card } from "@/components/ui";
+import { Badge, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { listerEvenements, type Evenement } from "../evenements/donnees";
 import { conflitsAVenir } from "./avenir";
+import { ONGLETS_CALENDRIER } from "./onglets";
 import { chargerObligations, dateFr, delai } from "./obligations/donnees";
 
 const FUSEAU = "Europe/Paris";
@@ -90,24 +91,27 @@ export default async function PageCalendrier({
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl">
-          <span className="surligne">Calendrier</span>{" "}
-          {vue === "mois" ? titre : vue === "semaine" ? `semaine du ${dateFr(debutSemaine)}` : "à venir"}
-        </h1>
-        <nav className="flex flex-wrap gap-2">
-          <Link className={bouton} href="/calendrier/obligations">Obligations</Link>
-          <Link className={bouton} href="/calendrier/lieux">Salles et lieux</Link>
-          <a className={bouton} href={`/calendrier/ical${filtre ? `?asso=${filtre}` : ""}`}>Exporter (.ics)</a>
-          {vue !== "liste" && (
-            <>
-              <Link className={bouton} href={lien(vue === "mois" ? { mois: decalerMois(mois, -1) } : { jour: decalerJour(debutSemaine, -7) })}>← Précédent</Link>
-              <Link className={bouton} href={lien({ mois: aujourdhui.slice(0, 7), jour: aujourdhui })}>Aujourd’hui</Link>
-              <Link className={bouton} href={lien(vue === "mois" ? { mois: decalerMois(mois, 1) } : { jour: decalerJour(debutSemaine, 7) })}>Suivant →</Link>
-            </>
-          )}
-        </nav>
-      </header>
+      <div>
+        <Titre
+          icone="calendrier"
+          sousTitre={vue === "mois" ? titre : vue === "semaine" ? `Semaine du ${dateFr(debutSemaine)}` : "À venir"}
+          actions={
+            <nav aria-label="Période" className="flex flex-wrap gap-2">
+              <a className={bouton} href={`/calendrier/ical${filtre ? `?asso=${filtre}` : ""}`}>Exporter (.ics)</a>
+              {vue !== "liste" && (
+                <>
+                  <Link className={bouton} href={lien(vue === "mois" ? { mois: decalerMois(mois, -1) } : { jour: decalerJour(debutSemaine, -7) })}>← Précédent</Link>
+                  <Link className={bouton} href={lien({ mois: aujourdhui.slice(0, 7), jour: aujourdhui })}>Aujourd’hui</Link>
+                  <Link className={bouton} href={lien(vue === "mois" ? { mois: decalerMois(mois, 1) } : { jour: decalerJour(debutSemaine, 7) })}>Suivant →</Link>
+                </>
+              )}
+            </nav>
+          }
+        >
+          Calendrier
+        </Titre>
+        <Onglets label="Calendrier" onglets={ONGLETS_CALENDRIER} actif="/calendrier" />
+      </div>
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <nav aria-label="Vue" className="flex gap-2">
@@ -134,7 +138,7 @@ export default async function PageCalendrier({
               </Link>
             </p>
           ))}
-          <p className="text-sm">Ouvrez l’un des événements pour changer sa date ou son lieu.</p>
+          <p className="text-sm">Ouvre l’un des événements pour changer sa date ou son lieu.</p>
         </div>
       )}
 
@@ -160,7 +164,7 @@ export default async function PageCalendrier({
             {evenements.filter((e) => soiree(e.debut).startsWith(mois)).map((e) => (
               <Carte key={e.id} e={e} ton={ton(e.assos?.nom ?? "Asso")} conflit={enConflit.has(e.id)} avecDate />
             ))}
-            {!evenements.some((e) => soiree(e.debut).startsWith(mois)) && <p>Aucun événement ce mois-ci.</p>}
+            {!evenements.some((e) => soiree(e.debut).startsWith(mois)) && <EtatVide>Aucun événement ce mois-ci.</EtatVide>}
           </div>
       <div className="flex flex-wrap gap-2">
         {nomsAssos.map((nom) => (
@@ -222,7 +226,7 @@ export default async function PageCalendrier({
           {aVenir.map((e) => (
             <Carte key={e.id} e={e} ton={ton(e.assos?.nom ?? "Asso")} conflit={enConflit.has(e.id)} avecDate />
           ))}
-          {aVenir.length === 0 && <p>Aucun événement à venir.</p>}
+          {aVenir.length === 0 && <EtatVide>Aucun événement à venir.</EtatVide>}
         </div>
       )}
     </div>

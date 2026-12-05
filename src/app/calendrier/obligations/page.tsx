@@ -1,12 +1,12 @@
-import Link from "next/link";
-import { Badge, Button, Card, Envoyer } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
+import { ONGLETS_CALENDRIER } from "../onglets";
 import { basculerObligation, joindrePreuve, voirPreuve } from "./actions";
 import { chargerObligations, dateFr, delai } from "./donnees";
 
 const ERREURS: Record<string, string> = {
-  droits: "Enregistrement impossible : vérifiez vos droits et réessayez.",
+  droits: "Enregistrement impossible : vérifie tes droits et réessaie.",
   fichier: "Preuve refusée : PDF ou image (PNG, JPG) de 4 Mo maximum.",
 };
 
@@ -18,17 +18,12 @@ export default async function PageObligations({ searchParams }: { searchParams: 
 
   return (
     <div className="flex flex-col gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl">
-          <span className="surligne">Obligations</span> de l’année
-        </h1>
-        <Link className="rounded-bouton border border-brun bg-papier px-3 py-1 font-semibold" href="/calendrier">
-          ← Calendrier
-        </Link>
-      </header>
-      {erreur && <p role="alert" className="font-semibold text-terracotta">{ERREURS[erreur] ?? ERREURS.droits}</p>}
-      <p className="text-sm">Échéances indicatives : vérifiez vos statuts et les dates de vos financeurs.</p>
-      <p><Link className="font-semibold underline" href="/calendrier/echeances">Échéances repérées dans vos documents par l’IA</Link></p>
+      <div>
+        <Titre icone="calendrier" sousTitre="Échéances indicatives : vérifie tes statuts et les dates de tes financeurs.">Obligations de l’année</Titre>
+        <Onglets label="Calendrier" onglets={ONGLETS_CALENDRIER} actif="/calendrier/obligations" />
+      </div>
+      {erreur && <Alerte ton="erreur">{ERREURS[erreur] ?? ERREURS.droits}</Alerte>}
+      {assos.length === 0 && <EtatVide>Aucune obligation à suivre pour le moment.</EtatVide>}
 
       {assos.map((asso) => (
           <Card key={asso.id} className="flex flex-col gap-3">
@@ -62,7 +57,7 @@ export default async function PageObligations({ searchParams }: { searchParams: 
                           <input type="hidden" name="asso_id" value={asso.id} />
                           <input type="hidden" name="titre" value={l.titre} />
                           <input type="hidden" name="echeance" value={l.date} />
-                          <button className="font-semibold underline">Preuve : {l.preuve}</button>
+                          <Button type="submit" variant="secondaire">Preuve : {l.preuve}</Button>
                         </form>
                       )}
                       {peutCocher && (

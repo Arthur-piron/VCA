@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Cadre } from "@/app/accueil/Cadre";
-import { Badge, Button, Card } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { extraireEcheances, MESSAGE_QUOTA, QuotaError, type EcheanceProposee } from "@/lib/ai";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
+import { ONGLETS_CALENDRIER } from "../onglets";
 import { validerEcheance } from "./actions";
 
 export default async function Echeances({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
@@ -22,15 +22,14 @@ export default async function Echeances({ searchParams }: { searchParams: Promis
   }
 
   return (
-    <Cadre>
-      <Link href="/calendrier/obligations" className="text-sm underline">← Obligations</Link>
-      <h1 className="mt-2 mb-2 text-4xl">Échéances trouvées dans les documents</h1>
-      <p className="mb-6 text-brun/80">L'IA a repéré ces dates dans vos documents. Valide celles qui comptent : elles rejoignent le suivi des obligations.</p>
-      {!autorise && <p>Réservé au bureau et aux anciens.</p>}
-      {(erreur || echec) && <p role="alert" className="mb-4 text-terracotta">{erreur || "L'échéance n'a pas pu être ajoutée."}</p>}
-      {autorise && !erreur && propositions.length === 0 && (
-        <Card className="max-w-xl"><p className="font-semibold">Aucune nouvelle échéance à valider.</p></Card>
-      )}
+    <>
+      <Titre icone="calendrier" sousTitre="L'IA a repéré ces dates dans tes documents. Valide celles qui comptent : elles rejoignent le suivi des obligations.">
+        Échéances trouvées dans les documents
+      </Titre>
+      <Onglets label="Calendrier" onglets={ONGLETS_CALENDRIER} actif="/calendrier/echeances" />
+      {!autorise && <EtatVide className="max-w-xl">Réservé au bureau et aux anciens.</EtatVide>}
+      {(erreur || echec) && <Alerte ton="erreur" className="mb-4">{erreur || "L'échéance n'a pas pu être ajoutée."}</Alerte>}
+      {autorise && !erreur && propositions.length === 0 && <EtatVide className="max-w-xl">Aucune nouvelle échéance à valider.</EtatVide>}
       <ul className="flex max-w-3xl flex-col gap-3">
         {propositions.map((p) => (
           <li key={`${p.echeance}/${p.titre}`}>
@@ -53,6 +52,6 @@ export default async function Echeances({ searchParams }: { searchParams: Promis
           </li>
         ))}
       </ul>
-    </Cadre>
+    </>
   );
 }
