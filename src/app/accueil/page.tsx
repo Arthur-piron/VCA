@@ -1,10 +1,31 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { euros } from "@/app/tresorerie/montants";
 import { Badge, Card, EtatVide, Icone, type NomIcone, Progression, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
+import { COOKIE_MASQUE, COOKIE_VUES, lireVues, premiersPas } from "@/lib/accueil/premiers-pas";
 import { getContexte } from "@/lib/espaces";
+import { createClient } from "@/lib/supabase/server";
 import { chargerTableau } from "./donnees";
+import { PremiersPas } from "./PremiersPas";
+
+/** Signaux « premiers pas » ; une table absente ou une erreur compte comme « pas fait ». */
+async function chargerSignaux(userId: string, assoId: string) {
+  const supabase = await createClient();
+  const [questions, depots, profil, arrivee] = await Promise.all([
+    supabase.from("assistant_conversations").select("id", { count: "exact", head: true }).eq("asso_id", assoId).eq("user_id", userId),
+    supabase.from("documents").select("id", { count: "exact", head: true }).eq("asso_id", assoId).eq("uploaded_by", userId),
+    supabase.from("profiles").select("nom").eq("id", userId).maybeSingle(),
+    supabase.from("membres").select("created_at").eq("asso_id", assoId).eq("user_id", userId).maybeSingle(),
+  ]);
+  return {
+    aPoseQuestion: (questions.count ?? 0) > 0,
+    aDeposeDocument: (depots.count ?? 0) > 0,
+    profilComplet: !!profil.data?.nom?.trim(),
+    arrivee: (arrivee.data?.created_at as string | undefined) ?? null,
+  };
+}
 
 type Lien = { href: string; titre: string; icone: NomIcone };
 
@@ -38,6 +59,12 @@ export default async function Accueil() {
   const membre = await requireMember(active?.id);
   const tableau = active ? await chargerTableau(membre, active.id) : null;
   const actions = ACTIONS[membre.role] ?? ACTIONS.membre;
+  const jar = await cookies();
+  const vues = lireVues(jar.get(COOKIE_VUES)?.value);
+  const pas =
+    active && jar.get(COOKIE_MASQUE)?.value !== "1"
+      ? premiersPas({ vues, ...(await chargerSignaux(membre.userId, active.id)) }, false)
+      : null;
 
   if (!tableau) {
     return (
@@ -96,6 +123,8 @@ export default async function Accueil() {
       <Titre icone="accueil" sousTitre="Où en est l’association aujourd’hui.">
         {active?.nom}
       </Titre>
+
+      {pas && <PremiersPas etapes={pas.etapes} faites={pas.faites} vues={vues} />}
 
       <ul className="mb-6 flex flex-wrap gap-3">
         {actions.map((a, i) => (
