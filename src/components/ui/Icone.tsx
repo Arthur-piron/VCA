@@ -14,6 +14,15 @@ const TRACES = {
   horloge: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7v5l3 3",
   plus: "M12 5v14M5 12h14",
   fleche: "M4 12h16m-6-6 6 6-6 6",
+  boite: "M3 8l9-5 9 5v10l-9 5-9-5ZM3 8l9 5 9-5M12 13v10",
+  poignee: "M2 11l5-4 4 1 4-2 7 6M7 17l3 2 3-1 3 1 2-3M9 13l3 2 2-2",
+  coeur: "M12 20S4 15 4 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15 12 20 12 20Z",
+  megaphone: "M4 9v6h3l8 4V5L7 9ZM18 9a4 4 0 0 1 0 6M7 15l1 5h3l-1-4",
+  tampon: "M9 3h6v6l3 3v3H6v-3l3-3ZM5 20h14",
+  carte: "M3 6h18v12H3ZM3 10h18M7 15h4",
+  reglage: "M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6",
+  bouclier: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6Z",
+  cloche: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4ZM10 21h4",
 };
 
 export type NomIcone = keyof typeof TRACES;
