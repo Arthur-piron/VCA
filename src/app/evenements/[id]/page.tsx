@@ -12,6 +12,7 @@ import { PostsSociaux } from "./PostsSociaux";
 import { LiensAgenda } from "../../calendrier/ical/LiensAgenda";
 import { Checklist } from "./checklist/Checklist";
 import { Benevoles } from "./benevoles/Benevoles";
+import { Lecons } from "./Lecons";
 
 const retours: Record<string, { ton: "succes" | "erreur" | "info"; texte: string }> = {
   ok: { ton: "succes", texte: "Événement publié sur Discord." },
@@ -72,6 +73,7 @@ export default async function PageEvenement({
       )}
       {gere && <PostsSociaux evenementId={evenement.id} />}
       {gere && <Campagne evenementId={evenement.id} />}
+      {gere && <Lecons evenement={evenement} />}
       {erreur === "copie" && (
         <Alerte ton="erreur">Événement créé, mais la checklist ou le budget n&apos;ont pas pu être entièrement repris.</Alerte>
       )}
