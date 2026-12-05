@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge } from "@/components/ui";
+import { Badge, Titre } from "@/components/ui";
 import { getCurrentMember } from "@/lib/auth";
 import { getContexte } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
@@ -41,9 +41,7 @@ export default async function PageAsso({
           Paramètres
         </Link>
       )}
-      <h1 className="mt-2 text-4xl">
-        <span className="surligne">{asso.nom}</span>
-      </h1>
+      <Titre>{asso.nom}</Titre>
       <p className="mt-3">
         <Badge>{asso.type}</Badge> {asso.description}
       </p>
