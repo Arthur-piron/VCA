@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Cadre } from "@/app/accueil/Cadre";
-import { Button, Card, EtatVide, Input } from "@/components/ui";
+import { Button, Card, EtatVide, Input, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { nettoyer } from "@/lib/recherche/texte";
@@ -14,18 +13,17 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
   const sections = asso && q.length >= 2 ? await chercher(asso, q) : [];
 
   return (
-    <Cadre>
-      <h1 className="mb-2 text-4xl">Recherche</h1>
-      <p className="mb-6">
-        Documents, wiki, événements et membres{asso ? ` de ${asso.nom}` : ""}. Raccourci : Ctrl+K.
-      </p>
+    <>
+      <Titre icone="recherche" sousTitre={`Documents, wiki, événements et membres${asso ? ` de ${asso.nom}` : ""}. Raccourci : Ctrl+K.`}>
+        Recherche
+      </Titre>
       <form action="/recherche" className="mb-6 flex max-w-xl items-end gap-2">
         <div className="flex-1">
           <Input id="recherche-globale" name="q" type="search" label="Que cherches-tu ?" defaultValue={q} autoFocus />
         </div>
         <Button variant="doux">Chercher</Button>
       </form>
-      {q.length === 1 && <p>Tape au moins 2 caractères.</p>}
+      {q.length === 1 && <p className="mb-4">Tape au moins 2 caractères.</p>}
       {q.length >= 2 && sections.length === 0 && <EtatVide>Aucun résultat pour « {q} ».</EtatVide>}
       {sections.map((s) => (
         <section key={s.titre} className="mb-6">
@@ -44,6 +42,6 @@ export default async function Recherche({ searchParams }: { searchParams: Promis
           </ul>
         </section>
       ))}
-    </Cadre>
+    </>
   );
 }
