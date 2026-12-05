@@ -6,6 +6,35 @@ import { getAssoActive } from "@/lib/espaces";
 import { Passation, type PassationData } from "./Passation";
 import { Demarrer } from "./Demarrer";
 import { ONGLETS_PASSATION } from "./onglets";
+import { Preparation } from "./Preparation";
+import { POSTES } from "./postes";
+import { calculerPreparation, type Preparation as Prep } from "@/lib/passation/preparation";
+import { schemaAbsent } from "@/lib/supabase/absent";
+
+type Client = Awaited<ReturnType<typeof createClient>>;
+type Res = { data: Record<string, unknown>[] | null; error: { code?: string } | null };
+
+/** Lecture seule ; une table absente ou illisible compte comme vide. */
+async function lire(supabase: Client, assoId: string): Promise<Prep> {
+  const ilYaUnAn = new Date(Date.now() - 365 * 864e5).toISOString();
+  const [dossiers, wiki, docs, obligations, taches] = await Promise.all([
+    supabase.from("dossiers").select("poste").eq("asso_id", assoId).not("poste", "is", null),
+    supabase.from("wiki_fiches").select("titre").eq("asso_id", assoId),
+    supabase.from("documents").select("id", { count: "exact", head: true }).eq("asso_id", assoId).gte("created_at", ilYaUnAn),
+    supabase.from("obligations_asso").select("echeance, fait").eq("asso_id", assoId),
+    supabase.from("taches").select("responsable_id, statut").eq("asso_id", assoId),
+  ]);
+  const ok = (r: Res) => (r.error && schemaAbsent(r.error) ? [] : r.data ?? []);
+  return calculerPreparation({
+    postes: Object.entries(POSTES).map(([cle, v]) => ({ cle, label: v.label })),
+    postesAvecDossier: ok(dossiers).map((d) => String(d.poste)),
+    titresWiki: ok(wiki).map((w) => String(w.titre)),
+    documentsRecents: docs.count ?? 0,
+    obligations: ok(obligations).map((o) => ({ echeance: String(o.echeance), fait: !!o.fait })),
+    taches: ok(taches).map((t) => ({ responsable: !!t.responsable_id, fait: t.statut === "fait" })),
+    aujourdhui: new Date().toISOString().slice(0, 10),
+  });
+}
 
 const LIEN = "rounded-bouton border border-brun bg-papier px-4 py-2 font-semibold hover:bg-sable";
 
@@ -18,6 +47,7 @@ export default async function PagePassation() {
     : { data: [] };
   const passations = (data ?? []) as PassationData[];
   const peut = m.role === "bureau" || m.role === "ancien";
+  const prep = m.assoId && peut ? await lire(supabase, m.assoId) : null;
   return (
     <>
       <Titre
@@ -32,6 +62,7 @@ export default async function PagePassation() {
         <EtatVide>Réservé au bureau et aux anciens.</EtatVide>
       ) : (
         <div className="flex max-w-3xl flex-col gap-6">
+          {prep && <Preparation prep={prep} />}
           <Demarrer />
           {passations.length === 0 && <EtatVide>Aucune passation en cours : choisis un poste pour commencer.</EtatVide>}
           {passations.map((p) => <Passation key={p.id} p={p} />)}
