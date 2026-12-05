@@ -78,7 +78,6 @@
   }
   aside,
   nav,
-  header,
   [role="dialog"],
   .print\:hidden {
     display: none !important;
