@@ -2,7 +2,7 @@
 
 import { formaterPeriode } from "@/app/evenements/dates";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { envoyerWebhook, manquantes } from "./index";
+import { envoyerWebhook, manquantes, webhookAsso } from "./index";
 
 const DELAIS = { 7: "J-7", 1: "J-1" } as const;
 const JOUR = 86_400_000;
@@ -75,7 +75,7 @@ export async function envoyerRappels(maintenant = new Date(), { simulation = fal
     const texte = [formaterPeriode(e.debut, e.fin), e.lieu && `Lieu : ${e.lieu}`].filter(Boolean).join("\n");
 
     const canaux = {
-      discord: () => envoyerWebhook(`⏰ **${titre}**\n${texte}`),
+      discord: async () => envoyerWebhook(`⏰ **${titre}**\n${texte}`, await webhookAsso(e.asso_id)),
       email: async () => envoyerEmails(await emailsDeLAsso(e.asso_id), `Rappel ${titre}`, texte),
     };
     for (const [canal, envoyer] of Object.entries(canaux)) {

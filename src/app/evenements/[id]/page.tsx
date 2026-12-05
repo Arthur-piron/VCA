@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Alerte, Badge, Button, Card, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
-import { publicationManquantes } from "@/lib/discord";
+import { publicationManquantes, webhookAsso } from "@/lib/discord";
 import { publierSurDiscord, supprimerEvenement } from "../actions";
 import { formaterPeriode } from "../dates";
 import { gereEvenement, lireEvenement } from "../donnees";
@@ -35,6 +35,7 @@ export default async function PageEvenement({
   const { discord, erreur, checklist, benevoles } = await searchParams;
   const gere = await gereEvenement(evenement);
   const publie = evenement.discord_message_id && evenement.discord_event_id;
+  const manquantes = gere && !publie ? publicationManquantes(await webhookAsso(evenement.asso_id)) : [];
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
@@ -63,8 +64,8 @@ export default async function PageEvenement({
       <Benevoles evenement={evenement} gere={gere} etat={benevoles} />
       {discord && retours[discord] && <Alerte ton={retours[discord].ton}>{retours[discord].texte}</Alerte>}
       {publie && <Badge ton="sauge" className="self-start">Publié sur Discord</Badge>}
-      {gere && !publie && publicationManquantes().length > 0 && (
-        <p className="text-sm">Configuration manquante : {publicationManquantes().join(", ")}</p>
+      {manquantes.length > 0 && (
+        <p className="text-sm">Configuration manquante : {manquantes.join(", ")}</p>
       )}
       {gere && !publie && (
         <form action={publierSurDiscord.bind(null, evenement.id)}>
