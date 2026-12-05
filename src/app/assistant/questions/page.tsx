@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Cadre } from "@/app/accueil/Cadre";
-import { Badge, Card } from "@/components/ui";
+import { Alerte, Badge, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
+import { ongletsAssistant } from "../onglets";
 
 export default async function Questions() {
   const asso = await getAssoActive();
@@ -20,15 +20,14 @@ export default async function Questions() {
     : { data: [], error: null };
 
   return (
-    <Cadre>
-      <Link href="/assistant" className="text-sm underline">← Assistant</Link>
-      <h1 className="mt-2 mb-2 text-4xl">Questions sans bonne réponse</h1>
-      <p className="mb-6 text-brun/80">Ce que les membres ont demandé sans trouver de réponse utile : autant de documents à ajouter.</p>
-      {!autorise && <p>Réservé au bureau et aux anciens.</p>}
-      {autorise && error && <p role="alert" className="text-terracotta">La liste n'est pas encore disponible.</p>}
-      {autorise && !error && data?.length === 0 && (
-        <Card className="max-w-xl"><p className="font-semibold">Aucune question sans réponse pour l'instant.</p></Card>
-      )}
+    <>
+      <Titre icone="message" sousTitre="Ce que les membres ont demandé sans trouver de réponse utile : autant de documents à ajouter.">
+        Questions sans réponse
+      </Titre>
+      <Onglets onglets={ongletsAssistant(m.role)} actif="/assistant/questions" label="Sections de l'assistant" />
+      {!autorise && <EtatVide>Cette liste est réservée au bureau et aux anciens.</EtatVide>}
+      {autorise && error && <Alerte ton="erreur">La liste n'est pas encore disponible.</Alerte>}
+      {autorise && !error && data?.length === 0 && <EtatVide>Aucune question sans réponse pour l'instant.</EtatVide>}
       <ul className="flex max-w-3xl flex-col gap-3">
         {data?.map((q) => (
           <li key={q.id}>
@@ -46,6 +45,6 @@ export default async function Questions() {
       {autorise && (
         <p className="mt-6"><Link href="/cloud" className="font-semibold text-terracotta underline">Ajouter des documents dans le cloud</Link></p>
       )}
-    </Cadre>
+    </>
   );
 }

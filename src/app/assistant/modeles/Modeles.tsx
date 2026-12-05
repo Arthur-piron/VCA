@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, Card } from "@/components/ui";
+import { Alerte, Button, Card, Select, ZoneTexte } from "@/components/ui";
 import { genererCourrier } from "./actions";
 import { MODELES, type TypeModele } from "./types";
 
@@ -27,32 +27,24 @@ export function Modeles() {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <form onSubmit={generer} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1 text-sm font-semibold">
-          Type de courrier
-          <select
-            value={type}
-            onChange={(e) => setType(e.target.value as TypeModele)}
-            className="rounded-bouton border border-brun bg-papier px-3 py-2 font-normal"
-          >
-            {Object.entries(MODELES).map(([cle, m]) => (
-              <option key={cle} value={cle}>{m.label}</option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-semibold">
-          Précisions (date, lieu, nombre de personnes, objet…)
-          <textarea
-            value={details}
-            onChange={(e) => setDetails(e.target.value)}
-            rows={3}
-            maxLength={1000}
-            placeholder="Gala de mars 2027, 260 personnes, salle de l'Orangerie"
-            className="rounded-bouton border border-brun bg-papier px-3 py-2 font-normal"
-          />
-        </label>
+        <Select id="type-courrier" label="Type de courrier" value={type} onChange={(e) => setType(e.target.value as TypeModele)} className="font-normal">
+          {Object.entries(MODELES).map(([cle, m]) => (
+            <option key={cle} value={cle}>{m.label}</option>
+          ))}
+        </Select>
+        <ZoneTexte
+          id="precisions"
+          label="Précisions (date, lieu, nombre de personnes, objet…)"
+          value={details}
+          onChange={(e) => setDetails(e.target.value)}
+          rows={3}
+          maxLength={1000}
+          placeholder="Gala de mars 2027, 260 personnes, salle de l'Orangerie"
+          className="font-normal"
+        />
         <div><Button disabled={attente}>{attente ? "Rédaction en cours…" : "Rédiger le courrier"}</Button></div>
       </form>
-      {erreur && <p role="alert" className="text-terracotta">{erreur}</p>}
+      {erreur && <Alerte ton="erreur">{erreur}</Alerte>}
       {texte && (
         <Card ombre>
           <p className="whitespace-pre-wrap">{texte}</p>
