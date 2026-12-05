@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { Button, Envoyer, Input, Modal } from "@/components/ui";
-import { deplacerDocument, renommerDocument, supprimerDocument } from "./actions";
+import { SOURCES } from "@/lib/cloud/fichiers";
+import { deplacerDocument, etiqueterDocument, renommerDocument, remplacerDocument, supprimerDocument } from "./actions";
 
-/** Renommer, déplacer ou supprimer un document (réservé au bureau). */
+/** Renommer, déplacer, remplacer ou supprimer un document (réservé au bureau). */
 export function Gerer({
   assoId,
   document,
   dossiers,
 }: {
   assoId: string;
-  document: { id: string; titre: string; dossierId: string | null };
+  document: { id: string; titre: string; dossierId: string | null; etiquettes: string[] };
   dossiers: { id: string; nom: string }[];
 }) {
   const [ouvert, setOuvert] = useState(false);
@@ -80,6 +81,37 @@ export function Gerer({
             <Envoyer>Déplacer</Envoyer>
           </form>
           <p className="text-sm">Déplacer change qui peut lire le document, y compris via l’assistant.</p>
+
+          <form action={executer(etiqueterDocument)} className="flex flex-wrap items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Input
+                id={`etiquettes-${document.id}`}
+                name="etiquettes"
+                label="Étiquettes (séparées par des virgules)"
+                defaultValue={document.etiquettes.join(", ")}
+                maxLength={400}
+              />
+            </div>
+            <Envoyer>Étiqueter</Envoyer>
+          </form>
+
+          <form action={executer(remplacerDocument)} className="flex flex-wrap items-end gap-2">
+            <div className="min-w-0 flex-1">
+              <Input
+                id={`fichier-${document.id}`}
+                name="fichier"
+                type="file"
+                label="Nouvelle version"
+                accept={Object.keys(SOURCES).map((e) => `.${e}`).join(",")}
+                required
+              />
+            </div>
+            <Envoyer enCours="Envoi…">Remplacer</Envoyer>
+          </form>
+          <p className="text-sm">
+            L’ancienne version reste dans l’historique. Les données sensibles du nouveau fichier sont masquées
+            automatiquement, sans relecture.
+          </p>
 
           {confirme ? (
             <form action={executer(supprimerDocument)} className="flex flex-col gap-2">
