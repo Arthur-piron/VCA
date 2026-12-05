@@ -10,7 +10,7 @@ test("accepte les formats gérés, quelle que soit la casse", () => {
 test("refuse les fichiers vides, trop lourds ou d'un autre format", () => {
   assert.equal(verifierFichier("a.md", 0), "fichier");
   assert.equal(verifierFichier("a.pdf", TAILLE_MAX + 1), "taille");
-  for (const nom of ["photo.png", "sans-extension", "pdf", "a.constructor"]) {
+  for (const nom of ["photo.gif", "sans-extension", "pdf", "a.constructor"]) {
     assert.equal(verifierFichier(nom, 10), "format", nom);
   }
 });
@@ -21,4 +21,8 @@ test("un chemin Storage ne sort jamais du dossier de l'asso", () => {
   for (const chemin of ["a2/seed/cr.txt", "a1", "a1/../a2/cr.txt", "a1/%2e%2e/a2/cr.txt", "a1/..\\a2/cr.txt", "a1//cr.txt"]) {
     assert.ok(!cheminDeLAsso(chemin, "a1"), chemin);
   }
+});
+
+test("les images lues par OCR sont acceptées", () => {
+  for (const nom of ["scan.jpg", "scan.JPEG", "photo.png"]) assert.equal(verifierFichier(nom, 10), null, nom);
 });

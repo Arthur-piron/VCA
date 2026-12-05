@@ -6,6 +6,10 @@ export const SOURCES: Record<string, "pdf" | "docx" | "md" | "txt" | "discord"> 
   txt: "txt",
   json: "discord",
   eml: "txt",
+  // Images lues par OCR (lib/cloud/ocr.ts) : l'enum source_type n'a pas de valeur « image ».
+  jpg: "txt",
+  jpeg: "txt",
+  png: "txt",
 };
 
 export const TAILLE_MAX = 4 * 1024 * 1024; // limite de corps de requête Vercel

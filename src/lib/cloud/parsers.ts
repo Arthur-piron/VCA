@@ -1,6 +1,7 @@
 import mammoth from 'mammoth';
 import { extractText, getDocumentProxy } from 'unpdf';
 import { lireMail, messagesSlack, type Message } from './messagerie.ts';
+import { choisirLecture, IMAGES, ocrDisponible, typeImage, type TypeImage } from './ocr.ts';
 
 /** Valeurs de l'enum SQL `source_type` produites par l'import. */
 export type SourceType = 'pdf' | 'docx' | 'md' | 'txt' | 'discord' | 'whatsapp';
@@ -26,6 +27,8 @@ export async function parseDocument(fileName: string, data: Uint8Array): Promise
     parsed = await lire(fileName, data);
   } catch (cause) {
     if (cause instanceof ErreurFichier) throw cause;
+    // Limite de requêtes IA (OCR) : l'action cloud affiche le message dédié.
+    if (cause instanceof Error && cause.name === 'QuotaError') throw cause;
     if (cause instanceof Error && cause.name === 'PasswordException') {
       throw new ErreurFichier('PDF protégé par un mot de passe : retirez la protection puis redéposez-le.');
     }
@@ -53,7 +56,21 @@ async function lire(fileName: string, data: Uint8Array): Promise<ParsedDocument>
       // Copie : pdf.js détache le tampon qu'il reçoit.
       const pdf = await getDocumentProxy(new Uint8Array(data));
       const { text } = await extractText(pdf, { mergePages: false });
-      return plain('pdf', text.join('\n\n'));
+      const texte = text.join('\n\n');
+      const choix = choisirLecture('pdf', texte, ocrDisponible());
+      return choix === 'ocr' ? plain('pdf', await lireParOcr(data, 'application/pdf')) : plain('pdf', texte);
+    }
+    case 'jpg':
+    case 'jpeg':
+    case 'png': {
+      if (choisirLecture(extension, null, ocrDisponible()) === 'aucune') {
+        throw new ErreurFichier("La lecture des images n'est pas disponible pour le moment : déposez le document en PDF ou en texte.");
+      }
+      const type = typeImage(data);
+      if (!type || type !== IMAGES[extension]) {
+        throw new ErreurFichier("Ce fichier n'est pas une vraie image JPEG ou PNG : exportez-le à nouveau puis redéposez-le.");
+      }
+      return plain('txt', await lireParOcr(data, type));
     }
     case 'docx': {
       const { value } = await mammoth.extractRawText({ buffer: Buffer.from(data) });
@@ -81,6 +98,20 @@ async function lire(fileName: string, data: Uint8Array): Promise<ParsedDocument>
     default:
       throw new ErreurFichier(`Format non pris en charge : ${fileName}`);
   }
+}
+
+/** OCR Gemini : un échec technique devient un message clair, la limite de requêtes (QuotaError) remonte telle quelle. */
+async function lireParOcr(data: Uint8Array, type: TypeImage | 'application/pdf'): Promise<string> {
+  const { lireDocumentParIA } = await import('../ai/vision');
+  let texte: string;
+  try {
+    texte = await lireDocumentParIA(data, type);
+  } catch (cause) {
+    if (cause instanceof Error && cause.name === 'QuotaError') throw cause;
+    throw new ErreurFichier('La lecture automatique du scan a échoué : réessayez dans un instant ou déposez une version avec texte.', { cause });
+  }
+  if (!texte) throw new ErreurFichier("Aucun texte lisible sur ce scan ou cette image : vérifiez qu'il est net et bien cadré.");
+  return texte;
 }
 
 function decode(data: Uint8Array): string {
