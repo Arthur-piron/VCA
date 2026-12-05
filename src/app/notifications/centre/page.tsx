@@ -3,11 +3,13 @@ import { Cadre } from "@/app/accueil/Cadre";
 import { Badge, Card, EtatVide } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
-import { dansLePreavis, joursRestants, parUrgence } from "@/lib/notifications/regles";
+import { alertesPassation, dansLePreavis, joursRestants, parUrgence } from "@/lib/notifications/regles";
+import { schemaAbsent } from "@/lib/supabase/absent";
 import { createClient } from "@/lib/supabase/server";
 import { conflitsAVenir } from "../../calendrier/avenir";
 import { chargerObligations, delai } from "../../calendrier/obligations/donnees";
 import { listerEvenements } from "../../evenements/donnees";
+import { POSTES } from "../../passation/postes";
 
 type Notification = { type: string; titre: string; detail: string; href: string; reste: number };
 
@@ -56,6 +58,29 @@ export default async function Notifications() {
     const dejaVote = new Set(votes.data!.map((v) => v.sondage_id));
     for (const s of sondages.data!.filter((s) => !dejaVote.has(s.id))) {
       notifications.push({ type: "Sondage", titre: s.question, detail: "ta réponse manque", href: "/sondages", reste: 30 });
+    }
+
+    // Alertes de passation : réservées à ceux que la RLS autorise à lire accès et passations.
+    if (membre.role === "bureau" || membre.role === "ancien") {
+      const [mandats, passations, acces] = await Promise.all([
+        supabase.from("mandats").select("poste, personne, fin").eq("asso_id", asso.id),
+        supabase.from("passations").select("poste, statut, fiche_poste").eq("asso_id", asso.id),
+        supabase.from("acces").select("poste, transfere_a").eq("asso_id", asso.id),
+      ]);
+      // Table pas encore migrée : on n'alerte pas plutôt que de casser la page.
+      const erreurPassation = [mandats.error, passations.error, acces.error].find((e) => e && !schemaAbsent(e));
+      if (erreurPassation) throw new Error(`notifications: ${erreurPassation.message}`);
+      const libelle = (poste: string) => POSTES[poste]?.label ?? poste;
+      notifications.push(
+        ...alertesPassation(
+          {
+            mandats: mandats.data ?? [],
+            passations: (passations.data ?? []).map((p) => ({ ...p, poste: libelle(p.poste) })),
+            acces: (acces.data ?? []).map((a) => ({ ...a, poste: a.poste ? libelle(a.poste) : null })),
+          },
+          maintenant,
+        ),
+      );
     }
   }
 
