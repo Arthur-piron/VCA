@@ -1,11 +1,10 @@
-import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { AppLayout, Button, Card, Input } from "@/components/ui";
+import { Alerte, Button, Card, EtatVide, Input, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { gereEvenement, lireEvenement } from "../../../evenements/donnees";
-import { LIENS } from "../../../wiki/liens";
+import { ongletsEvenement } from "../../../evenements/onglets";
 import { regler, retirer } from "./actions";
 
 export default async function PageGestion({
@@ -30,30 +29,34 @@ export default async function PageGestion({
   const lienPublic = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}/inscription/e/${evenement.id}`;
 
   return (
-    <AppLayout liens={LIENS}>
-      <div className="flex max-w-2xl flex-col gap-5">
-        <Link href={`/evenements/${evenement.id}`} className="font-semibold text-terracotta">← {evenement.titre}</Link>
-        <h1 className="text-4xl">Inscriptions</h1>
-        {erreur && <p role="alert" className="font-semibold text-terracotta">La modification n’a pas été enregistrée.</p>}
-        {indisponible ? (
-          <Card>Les inscriptions sont momentanément indisponibles.</Card>
-        ) : (
-          <>
-            <Card className="flex flex-col gap-4">
-              <form action={regler.bind(null, evenement.id)} className="flex flex-col items-start gap-3">
-                <label className="flex items-center gap-2 font-semibold">
-                  <input type="checkbox" name="ouvertes" defaultChecked={reglage.data?.ouvertes} />
-                  Inscriptions ouvertes
-                </label>
-                <Input id="capacite" name="capacite" label="Capacité (vide = illimitée)" type="number" min={1} defaultValue={reglage.data?.capacite ?? ""} />
-                <Button type="submit">Enregistrer</Button>
-              </form>
-              {reglage.data?.ouvertes && (
-                <p className="break-all text-sm">
-                  Lien public à partager : <a className="underline" href={lienPublic}>{lienPublic}</a>
-                </p>
-              )}
-            </Card>
+    <div className="flex max-w-2xl flex-col gap-5">
+      <div>
+        <Titre icone="calendrier" sousTitre={evenement.titre}>Inscriptions</Titre>
+        <Onglets label="Événement" onglets={ongletsEvenement(evenement.id, true)} actif={`/inscription/gestion/${evenement.id}`} />
+      </div>
+      {erreur && <Alerte ton="erreur">La modification n’a pas été enregistrée.</Alerte>}
+      {indisponible ? (
+        <Alerte ton="erreur">Les inscriptions sont momentanément indisponibles.</Alerte>
+      ) : (
+        <>
+          <Card className="flex flex-col gap-4">
+            <form action={regler.bind(null, evenement.id)} className="flex flex-col items-start gap-3">
+              <label className="flex items-center gap-2 font-semibold">
+                <input type="checkbox" name="ouvertes" defaultChecked={reglage.data?.ouvertes} />
+                Inscriptions ouvertes
+              </label>
+              <Input id="capacite" name="capacite" label="Capacité (vide = illimitée)" type="number" min={1} defaultValue={reglage.data?.capacite ?? ""} />
+              <Button type="submit">Enregistrer</Button>
+            </form>
+            {reglage.data?.ouvertes && (
+              <p className="break-all text-sm">
+                Lien public à partager : <a className="underline" href={lienPublic}>{lienPublic}</a>
+              </p>
+            )}
+          </Card>
+          {liste.data!.length === 0 ? (
+            <EtatVide>Personne ne s’est inscrit pour le moment.</EtatVide>
+          ) : (
             <Card className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-2xl">
@@ -62,7 +65,6 @@ export default async function PageGestion({
                 </h2>
                 <a className="font-semibold text-terracotta underline" href={`/inscription/gestion/${evenement.id}/export`}>Exporter en CSV</a>
               </div>
-              {liste.data!.length === 0 && <p>Personne pour le moment.</p>}
               <ul className="flex flex-col divide-y divide-brun/30">
                 {liste.data!.map((i) => (
                   <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -74,9 +76,9 @@ export default async function PageGestion({
                 ))}
               </ul>
             </Card>
-          </>
-        )}
-      </div>
-    </AppLayout>
+          )}
+        </>
+      )}
+    </div>
   );
 }

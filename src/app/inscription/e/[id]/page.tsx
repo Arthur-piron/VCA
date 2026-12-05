@@ -1,14 +1,14 @@
-import { Badge, Button, Card, Input } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Input, Titre } from "@/components/ui";
 import { formaterPeriode } from "../../../evenements/dates";
 import { lireInscriptionPublique } from "../../public";
 import { sInscrire } from "./actions";
 
-const MESSAGES: Record<string, string> = {
-  ok: "Votre inscription est enregistrée.",
-  complet: "L’événement est complet.",
-  fermees: "Les inscriptions sont fermées.",
-  saisie: "Indiquez votre nom et une adresse email valide.",
-  erreur: "L’inscription a échoué, réessayez dans un instant.",
+const MESSAGES: Record<string, { ton: "succes" | "erreur" | "info"; texte: string }> = {
+  ok: { ton: "succes", texte: "Ton inscription est enregistrée." },
+  complet: { ton: "info", texte: "L’événement est complet." },
+  fermees: { ton: "info", texte: "Les inscriptions sont fermées." },
+  saisie: { ton: "erreur", texte: "Indique ton nom et une adresse email valide." },
+  erreur: { ton: "erreur", texte: "L’inscription a échoué, réessaie dans un instant." },
 };
 
 export const metadata = { title: "Inscription" };
@@ -27,31 +27,36 @@ export default async function PageInscription({
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col gap-5 px-5 py-10">
       {!infos ? (
-        <Card>Les inscriptions ne sont pas ouvertes pour cet événement.</Card>
+        <EtatVide>Les inscriptions ne sont pas ouvertes pour cet événement.</EtatVide>
       ) : (
         <>
-          <header className="flex flex-col items-start gap-2">
+          <div className="flex flex-col items-start gap-2">
             {infos.evenement.assos && <Badge ton="moutarde">{infos.evenement.assos.nom}</Badge>}
-            <h1 className="max-w-full break-words text-4xl">{infos.evenement.titre}</h1>
-            <p>
-              {formaterPeriode(infos.evenement.debut, infos.evenement.fin)}
-              {infos.evenement.lieu && ` · ${infos.evenement.lieu}`}
-            </p>
+            <Titre
+              sousTitre={
+                <>
+                  {formaterPeriode(infos.evenement.debut, infos.evenement.fin)}
+                  {infos.evenement.lieu && ` · ${infos.evenement.lieu}`}
+                </>
+              }
+            >
+              {infos.evenement.titre}
+            </Titre>
             {infos.restantes !== null && (
               <Badge ton={infos.restantes ? "sauge" : "terracotta"}>
                 {infos.restantes ? `${infos.restantes} place(s) restante(s)` : "Complet"}
               </Badge>
             )}
-          </header>
+          </div>
           {infos.evenement.description && <p className="whitespace-pre-line">{infos.evenement.description}</p>}
-          {etat && MESSAGES[etat] && <p role="status" className="font-semibold text-terracotta">{MESSAGES[etat]}</p>}
+          {etat && MESSAGES[etat] && <Alerte ton={MESSAGES[etat].ton}>{MESSAGES[etat].texte}</Alerte>}
           {etat !== "ok" && infos.restantes !== 0 && (
             <Card ombre>
               <form action={sInscrire.bind(null, id)} className="flex flex-col gap-4">
                 <Input id="nom" name="nom" label="Nom et prénom" maxLength={100} required />
                 <Input id="email" name="email" label="Email" type="email" maxLength={200} required />
                 <input name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-                <p className="text-sm">Votre nom et votre email sont transmis au bureau de l’association pour gérer cet événement.</p>
+                <p className="text-sm">Ton nom et ton email sont transmis au bureau de l’association pour gérer cet événement.</p>
                 <Button type="submit" className="self-start">S’inscrire</Button>
               </form>
             </Card>
