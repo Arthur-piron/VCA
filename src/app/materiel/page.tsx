@@ -1,4 +1,4 @@
-import { Badge, Button, Card, EtatVide, Envoyer, Input } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Input, Select, Titre } from "@/components/ui";
 import { getContexte } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterMateriel, preter, rendre } from "./actions";
@@ -24,10 +24,10 @@ export default async function PageMateriel({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-4xl">
-        <span className="surligne">Matériel</span> de l’espace
-      </h1>
-      {erreur && <p role="alert" className="font-semibold text-terracotta">Impossible : vérifiez le stock disponible, les champs et vos droits.</p>}
+      <Titre icone="boite" sousTitre={asso.nom}>
+        Matériel de l’espace
+      </Titre>
+      {erreur && <Alerte ton="erreur">Impossible : vérifie le stock disponible, les champs et tes droits.</Alerte>}
       {inventaire.data.length === 0 && <EtatVide>Aucun matériel déclaré.</EtatVide>}
       {inventaire.data.map((m) => {
         const sorties = prets.filter((p) => p.materiel_id === m.id);
@@ -58,14 +58,11 @@ export default async function PageMateriel({ searchParams }: { searchParams: Pro
             {mien && ecrit && libre > 0 && (
               <form action={preter} className="flex flex-wrap items-end gap-2">
                 <input type="hidden" name="materiel" value={m.id} />
-                <label className="flex flex-col text-sm font-semibold">
-                  Prêter à
-                  <select name="emprunteur" className="rounded-bouton border border-brun bg-papier px-3 py-2">
-                    {voisines.filter((a) => a.id !== asso.id).map((a) => (
-                      <option key={a.id} value={a.id}>{a.nom}</option>
-                    ))}
-                  </select>
-                </label>
+                <Select id={`e-${m.id}`} label="Prêter à" name="emprunteur">
+                  {voisines.filter((a) => a.id !== asso.id).map((a) => (
+                    <option key={a.id} value={a.id}>{a.nom}</option>
+                  ))}
+                </Select>
                 <Input id={`q-${m.id}`} label="Quantité" name="quantite" type="number" min={1} max={libre} defaultValue={1} required />
                 <Input id={`r-${m.id}`} label="Retour prévu" name="retour_prevu" type="date" min={aujourdhui()} required />
                 <Envoyer>Prêter</Envoyer>
