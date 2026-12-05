@@ -10,6 +10,7 @@ Travail direct sur `main`, sans PR ni branche, commits Conventional Commits. Cha
 - **Passation / mémoire de l'asso** : frise (F1), quiz de prise de poste (F5), rapport moral sourcé et imprimable pour l'AG, leçons des éditions précédentes, campagne de posts J-14/J-7/J-1.
 - **Cloud** : OCR Gemini des scans et images, partage d'un document par lien temporaire, résumé automatique des documents importés (T107).
 - **Assistant** : historique des conversations (T139).
+- **RGPD (T164)** : export JSON et suppression de compte dans Compte (comptes de démo protégés). **Docs** : ARCHITECTURE.md, schema.md, DA.md à jour. **Kit** : composants Case et Fichier. Rappels et publications utilisent le webhook de l'asso.
 - **Diffusion** : paramètres d'asso avec webhook Discord (T159), récap hebdo Discord et mail (T189, cron lundi 8h), API publique JSON et ICS (T192), abonnement ICS dans le calendrier.
 - **PR GitHub** : #95 (T139) et #75 (T107) reprises à la main et fermées.
 
@@ -26,8 +27,8 @@ Travail direct sur `main`, sans PR ni branche, commits Conventional Commits. Cha
 
 - Dédoublonner `envoyerEmails` (`lib/recap/envoi.ts` et rappels).
 - `inactif()` dupliqué dans 9 `commun.ts` : à unifier avec `schemaAbsent` en vérifiant les codes d'erreur.
-- Composants `Case` et `Fichier` du kit (restent des cases et champs fichier bruts).
-- Rappels J-7/J-1 vers le webhook de l'asso ; `publicationManquantes()` à rendre sensible à ce webhook.
+- Idempotence du récap hebdo : impossible sans nouvelle table.
+- Suppression de compte : le refus « seul admin » ne couvre que admin_espace, pas les rôles de bureau.
 - Rattrapage des résumés pour les anciens documents (`resumerDocumentsManquants`, non branché).
 - Export et suppression de compte RGPD (T164), tests e2e (T194), doc d'architecture (T168), correction des hex dans `docs/DA.md` (le code fait foi : terracotta `#a84826`, sauge `#646b41`).
 - Recette navigateur complète non faite cette nuit.
