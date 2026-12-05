@@ -16,12 +16,12 @@ export async function genererCompteRendu(reunionId: string, _etat: EtatCompteRen
   const echec = (erreur: string) => ({ erreur, notes });
   const supabase = await createClient();
   const { data: reunion } = await supabase.from("reunions").select("asso_id, titre, debut").eq("id", reunionId).maybeSingle();
-  if (!reunion || !(await peutEcrire(reunion.asso_id))) return echec("Vous n'avez pas le droit de modifier cette réunion.");
-  if (!notes) return echec("Saisissez des notes.");
+  if (!reunion || !(await peutEcrire(reunion.asso_id))) return echec("Tu n'as pas le droit de modifier cette réunion.");
+  if (!notes) return echec("Saisis des notes.");
 
   // Les notes sont gardées même si l'IA échoue ensuite.
   const { error } = await supabase.from("reunions").update({ notes }).eq("id", reunionId);
-  if (error) return echec("L'enregistrement des notes a échoué, réessayez.");
+  if (error) return echec("L'enregistrement des notes a échoué, réessaie.");
   if (!process.env.GEMINI_API_KEY) return echec("Notes enregistrées. Génération indisponible : la clé GEMINI_API_KEY n'est pas configurée.");
 
   const { data: points } = await supabase.from("reunion_points").select("titre").eq("reunion_id", reunionId).order("created_at");
@@ -40,7 +40,7 @@ export async function genererCompteRendu(reunionId: string, _etat: EtatCompteRen
     if (error) throw new Error(`reunions: ${error.message}`);
   } catch (erreur) {
     console.error(erreur);
-    return echec(erreur instanceof QuotaError ? MESSAGE_QUOTA : "Notes enregistrées, mais la rédaction a échoué, réessayez.");
+    return echec(erreur instanceof QuotaError ? MESSAGE_QUOTA : "Notes enregistrées, mais la rédaction a échoué, réessaie.");
   }
   revalidatePath(`/reunions/${reunionId}`);
   return { notes };
