@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Cadre } from "@/app/accueil/Cadre";
-import { Badge, Button, Card, Input } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Input, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
 import { MESSAGE_QUOTA } from "@/lib/ai";
 import { GenererWiki } from "./GenererWiki";
+import { ongletsWiki } from "./onglets";
 
 const CATEGORIES = [
   { cle: "procedure", label: "Procédures" },
@@ -25,14 +25,15 @@ export default async function Wiki({ searchParams }: { searchParams: Promise<{ e
   const { data: fiches } = await requete;
 
   return (
-    <Cadre>
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-4xl">Wiki</h1>
-        <div className="flex items-center gap-4">
-          <Link href="/wiki/decisions" className="font-semibold underline">Frise des décisions</Link>
-          {membre.role === "bureau" && <GenererWiki />}
-        </div>
-      </div>
+    <>
+      <Titre
+        icone="livre"
+        sousTitre="Procédures, contacts, partenaires et décisions de l'asso, avec leurs sources."
+        actions={membre.role === "bureau" ? <GenererWiki /> : undefined}
+      >
+        Wiki
+      </Titre>
+      <Onglets onglets={ongletsWiki(membre.role)} actif="/wiki" label="Sections du wiki" />
       <form action="/wiki" className="mb-6 flex max-w-xl items-end gap-2">
         <div className="flex-1">
           <Input id="q" name="q" label="Rechercher dans le wiki" defaultValue={mot} placeholder="traiteur, remboursement…" />
@@ -40,25 +41,18 @@ export default async function Wiki({ searchParams }: { searchParams: Promise<{ e
         <Button variant="secondaire">Chercher</Button>
         {mot && <Link href="/wiki" className="px-2 py-2 font-semibold underline">Effacer</Link>}
       </form>
-      <p className="mb-2"><Link href="/wiki/export" className="font-semibold underline">Exporter le wiki (PDF, Markdown)</Link></p>
-      {["bureau", "ancien"].includes(membre.role) && (
-        <p className="mb-4"><Link href="/wiki/coherence" className="font-semibold underline">Vérifier la cohérence des documents</Link></p>
-      )}
       {erreur && (
-        <p role="alert" className="mb-4 rounded-carte border border-terracotta bg-papier p-3 text-terracotta">
+        <Alerte ton="erreur" className="mb-4">
           {erreur === "quota" ? MESSAGE_QUOTA : "La génération a échoué (service IA indisponible ou clé manquante). Réessaie dans un instant."}
-        </p>
+        </Alerte>
       )}
-      {!fiches?.length && mot && <p className="text-brun/70">Aucune fiche ne correspond à « {mot} ».</p>}
+      {!fiches?.length && mot && <EtatVide>Aucune fiche ne correspond à « {mot} ».</EtatVide>}
       {!fiches?.length && !mot && (
-        <Card className="mb-6 text-center">
-          <p className="text-xl font-semibold">Le wiki est vide pour l'instant</p>
-          <p className="mt-1 text-brun/70">
-            {membre.role === "bureau"
-              ? "Clique sur « Générer depuis les documents » : l'IA rédige procédures, contacts, partenaires et décisions."
-              : "Le bureau peut le générer automatiquement depuis les documents de l'asso."}
-          </p>
-        </Card>
+        <EtatVide>
+          {membre.role === "bureau"
+            ? "Le wiki est vide. Clique sur « Générer depuis les documents » : l'IA rédige procédures, contacts, partenaires et décisions."
+            : "Le wiki est vide. Le bureau peut le générer automatiquement depuis les documents de l'asso."}
+        </EtatVide>
       )}
       <div className="grid gap-6 md:grid-cols-2">
         {CATEGORIES.map(({ cle, label }) => {
@@ -81,6 +75,6 @@ export default async function Wiki({ searchParams }: { searchParams: Promise<{ e
           );
         })}
       </div>
-    </Cadre>
+    </>
   );
 }

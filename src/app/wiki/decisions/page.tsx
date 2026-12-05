@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { AppLayout, Badge, Card } from "@/components/ui";
+import { Alerte, Badge, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { MESSAGE_QUOTA, QuotaError } from "@/lib/ai";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
-import { LIENS } from "../liens";
+import { ongletsWiki } from "../onglets";
 import { extraireDecisions, type Decision } from "./extraction";
 
 export default async function Decisions() {
@@ -21,16 +21,22 @@ export default async function Decisions() {
   const annees = [...new Set(decisions.map((d) => d.date.slice(0, 4) || "Sans date"))];
 
   return (
-    <AppLayout liens={LIENS}>
-      <Link href="/wiki" className="text-sm underline">← Wiki</Link>
-      <h1 className="mt-2 mb-2 text-4xl">Frise des décisions{asso ? ` — ${asso.nom}` : ""}</h1>
-      <p className="mb-6 text-brun/80">Les décisions extraites des comptes rendus, de la plus récente à la plus ancienne.</p>
-      {erreur && <p role="alert" className="text-terracotta">{erreur}</p>}
+    <>
+      <Titre icone="livre" sousTitre="Les décisions extraites des comptes rendus, de la plus récente à la plus ancienne.">
+        {`Frise des décisions${asso ? ` — ${asso.nom}` : ""}`}
+      </Titre>
+      <Onglets onglets={ongletsWiki(m.role)} actif="/wiki/decisions" label="Sections du wiki" />
+      {erreur && <Alerte ton="erreur">{erreur}</Alerte>}
       {!erreur && decisions.length === 0 && (
-        <Card className="max-w-xl">
-          <p className="font-semibold">Aucune décision trouvée</p>
-          <p className="text-brun/70">Ajoute des comptes rendus d'assemblée générale dans le cloud pour alimenter la frise.</p>
-        </Card>
+        <EtatVide
+          action={
+            <Link href="/cloud" className="font-semibold underline">
+              Ouvrir le cloud
+            </Link>
+          }
+        >
+          Aucune décision trouvée : ajoute des comptes rendus d'assemblée générale dans le cloud pour alimenter la frise.
+        </EtatVide>
       )}
       <div className="flex max-w-3xl flex-col gap-8 border-l-2 border-brun pl-6">
         {annees.map((annee) => (
@@ -53,6 +59,6 @@ export default async function Decisions() {
           </section>
         ))}
       </div>
-    </AppLayout>
+    </>
   );
 }

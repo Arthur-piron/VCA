@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { AppLayout, Badge, Card } from "@/components/ui";
+import { Alerte, Badge, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { detecterContradictions, MESSAGE_QUOTA, QuotaError, type Contradiction } from "@/lib/ai";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
-import { LIENS } from "../liens";
+import { ongletsWiki } from "../onglets";
 
 export default async function Coherence() {
   const asso = await getAssoActive();
@@ -20,15 +20,14 @@ export default async function Coherence() {
   }
 
   return (
-    <AppLayout liens={LIENS}>
-      <Link href="/wiki" className="text-sm underline">← Wiki</Link>
-      <h1 className="mt-2 mb-2 text-4xl">Cohérence des documents</h1>
-      <p className="mb-6 text-brun/80">L'IA compare montants, dates et noms entre les documents et signale ce qui ne colle pas.</p>
-      {!autorise && <p>Réservé au bureau et aux anciens.</p>}
-      {erreur && <p role="alert" className="text-terracotta">{erreur}</p>}
-      {autorise && !erreur && trouvees.length === 0 && (
-        <Card className="max-w-xl"><p className="font-semibold">Aucune contradiction détectée entre les documents.</p></Card>
-      )}
+    <>
+      <Titre icone="livre" sousTitre="L'IA compare montants, dates et noms entre les documents et signale ce qui ne colle pas.">
+        Cohérence des documents
+      </Titre>
+      <Onglets onglets={ongletsWiki(m.role)} actif="/wiki/coherence" label="Sections du wiki" />
+      {!autorise && <EtatVide>Cette analyse est réservée au bureau et aux anciens.</EtatVide>}
+      {erreur && <Alerte ton="erreur">{erreur}</Alerte>}
+      {autorise && !erreur && trouvees.length === 0 && <EtatVide>Aucune contradiction détectée entre les documents.</EtatVide>}
       <div className="flex max-w-3xl flex-col gap-4">
         {trouvees.map((c, i) => (
           <Card key={i} ombre>
@@ -47,6 +46,6 @@ export default async function Coherence() {
           </Card>
         ))}
       </div>
-    </AppLayout>
+    </>
   );
 }

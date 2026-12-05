@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AppLayout, Badge, Button, Card } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { restaurerVersion } from "../../actions";
 import { diffLignes } from "../../diff";
-import { LIENS } from "../../liens";
+import { ongletsWiki } from "../../onglets";
 
 export default async function Versions({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,14 +23,16 @@ export default async function Versions({ params }: { params: Promise<{ id: strin
   const classes = { "+": "bg-sauge/30", "-": "bg-terracotta/20 line-through", "=": "" } as const;
 
   return (
-    <AppLayout liens={LIENS}>
-      <Link href={`/wiki/${id}`} className="text-sm underline">← {fiche.titre}</Link>
-      <h1 className="mt-2 mb-2 text-4xl">Historique de la fiche</h1>
-      <p className="mb-6 text-brun/80">Chaque version remplacée est conservée. Le comparatif montre ce qui a changé jusqu'à la version actuelle.</p>
-      {error && <p role="alert" className="text-terracotta">L'historique n'est pas encore disponible.</p>}
-      {!error && versions?.length === 0 && (
-        <Card className="max-w-xl"><p className="font-semibold">Aucune version antérieure : la fiche n'a pas été modifiée.</p></Card>
-      )}
+    <>
+      <Titre icone="livre" sousTitre="Chaque version remplacée est conservée. Le comparatif montre ce qui a changé jusqu'à la version actuelle.">
+        Historique de la fiche
+      </Titre>
+      <Onglets onglets={ongletsWiki(membre.role)} actif="/wiki" label="Sections du wiki" />
+      <p className="mb-4">
+        <Link href={`/wiki/${id}`} className="font-semibold underline">← {fiche.titre}</Link>
+      </p>
+      {error && <Alerte ton="erreur">L'historique n'est pas encore disponible.</Alerte>}
+      {!error && versions?.length === 0 && <EtatVide>Aucune version antérieure : la fiche n'a pas été modifiée.</EtatVide>}
       <div className="flex max-w-3xl flex-col gap-6">
         {versions?.map((v) => (
           <Card key={v.id} ombre>
@@ -54,6 +56,6 @@ export default async function Versions({ params }: { params: Promise<{ id: strin
           </Card>
         ))}
       </div>
-    </AppLayout>
+    </>
   );
 }

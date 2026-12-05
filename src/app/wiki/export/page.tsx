@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { EtatVide, Onglets } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
+import { ongletsWiki } from "../onglets";
 import { CATEGORIES, fichesPourExport } from "./donnees";
 import { Imprimer } from "./Imprimer";
 
@@ -13,9 +15,10 @@ export default async function ExportWiki() {
   const fiches = m.assoId ? await fichesPourExport(m.assoId) : [];
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-8">
+    <div className="flex max-w-3xl flex-col gap-6">
+      <Onglets onglets={ongletsWiki(m.role)} actif="/wiki/export" label="Sections du wiki" />
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href="/wiki" className="font-semibold text-terracotta">← Wiki</Link>
+        <p>Le PDF passe par la boîte d'impression de ton navigateur ; le Markdown se télécharge.</p>
         <div className="flex gap-2">
           <a href="/wiki/export/markdown" download className="inline-flex items-center rounded-bouton border border-brun bg-papier px-4 py-2 font-semibold hover:bg-sable">
             Télécharger en Markdown
@@ -23,8 +26,19 @@ export default async function ExportWiki() {
           <Imprimer />
         </div>
       </div>
+      {/* <h1> et non <Titre> : la feuille d'impression masque les <header>, et le titre doit figurer sur le papier. */}
       <h1 className="text-4xl">Wiki{asso ? ` — ${asso.nom}` : ""}</h1>
-      {fiches.length === 0 && <p>Aucune fiche à exporter : génère d'abord le wiki.</p>}
+      {fiches.length === 0 && (
+        <EtatVide
+          action={
+            <Link href="/wiki" className="font-semibold underline">
+              Aller aux fiches
+            </Link>
+          }
+        >
+          Aucune fiche à exporter : génère d'abord le wiki.
+        </EtatVide>
+      )}
       {CATEGORIES.map(({ cle, label }) => {
         const liste = fiches.filter((f) => f.categorie === cle);
         if (!liste.length) return null;
@@ -41,6 +55,6 @@ export default async function ExportWiki() {
           </section>
         );
       })}
-    </main>
+    </div>
   );
 }

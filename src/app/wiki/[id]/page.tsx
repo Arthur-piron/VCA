@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Cadre } from "@/app/accueil/Cadre";
-import { Badge, Button, Card, Input } from "@/components/ui";
+import { Badge, Button, Card, Input, Onglets, Titre, ZoneTexte } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { enregistrerFiche } from "../actions";
+import { ongletsWiki } from "../onglets";
 import { ContenuLie } from "./ContenuLie";
 
 export default async function Fiche({
@@ -46,26 +46,17 @@ export default async function Fiche({
   const enEdition = peutEditer && edition === "1";
 
   return (
-    <Cadre>
-      <Link href="/wiki" className="text-sm underline">← Wiki</Link>
-      <div className="mt-2 mb-6 flex items-center gap-3">
-        <h1 className="text-4xl">{fiche.titre}</h1>
-        {fiche.genere_par_ia && <Badge ton="sauge">Généré par IA</Badge>}
-      </div>
+    <>
+      <Titre icone="livre" actions={fiche.genere_par_ia ? <Badge ton="sauge">Généré par IA</Badge> : undefined}>
+        {fiche.titre}
+      </Titre>
+      <Onglets onglets={ongletsWiki(membre.role)} actif="/wiki" label="Sections du wiki" />
 
       {enEdition ? (
         <form action={enregistrerFiche} className="flex max-w-3xl flex-col gap-4">
           <input type="hidden" name="id" value={fiche.id} />
           <Input id="titre" name="titre" label="Titre" defaultValue={fiche.titre} required />
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            Contenu (markdown)
-            <textarea
-              name="contenu"
-              defaultValue={fiche.contenu}
-              rows={16}
-              className="rounded-bouton border border-brun bg-papier px-3 py-2 font-normal focus:outline-2 focus:outline-moutarde"
-            />
-          </label>
+          <ZoneTexte id="contenu" name="contenu" label="Contenu (markdown)" defaultValue={fiche.contenu} rows={16} className="font-normal" />
           <div className="flex gap-2">
             <Button>Enregistrer</Button>
             <Link href={`/wiki/${fiche.id}`} className="px-4 py-2 font-semibold underline">Annuler</Link>
@@ -114,6 +105,6 @@ export default async function Fiche({
           )}
         </div>
       )}
-    </Cadre>
+    </>
   );
 }
