@@ -1,26 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Cadre } from "@/app/accueil/Cadre";
 import { euros } from "@/app/tresorerie/montants";
-import { Badge, Card, Icone, type NomIcone, Progression, Titre, Tuile } from "@/components/ui";
+import { Badge, Card, EtatVide, Icone, type NomIcone, Progression, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getContexte } from "@/lib/espaces";
 import { chargerTableau } from "./donnees";
 
 type Lien = { href: string; titre: string; icone: NomIcone };
-
-const MODULES: Lien[] = [
-  { href: "/cloud", titre: "Cloud", icone: "dossier" },
-  { href: "/assistant", titre: "Assistant", icone: "message" },
-  { href: "/wiki", titre: "Wiki", icone: "livre" },
-  { href: "/evenements", titre: "Événements", icone: "calendrier" },
-  { href: "/calendrier", titre: "Calendrier", icone: "horloge" },
-  { href: "/calendrier/obligations", titre: "Obligations", icone: "coche" },
-  { href: "/cloud/acces", titre: "Accès", icone: "cle" },
-  { href: "/tresorerie", titre: "Trésorerie", icone: "euro" },
-  { href: "/passation", titre: "Passation", icone: "fleche" },
-  { href: "/espaces", titre: "Espace", icone: "personnes" },
-];
 
 const ACTIONS: Record<string, Lien[]> = {
   bureau: [
@@ -53,130 +39,151 @@ export default async function Accueil() {
   const tableau = active ? await chargerTableau(membre, active.id) : null;
   const actions = ACTIONS[membre.role] ?? ACTIONS.membre;
 
+  if (!tableau) {
+    return (
+      <>
+        <Titre icone="accueil">Accueil</Titre>
+        <EtatVide
+          action={
+            <Link href="/espaces" className="font-semibold underline">
+              Choisir une asso
+            </Link>
+          }
+        >
+          Aucune asso active pour le moment.
+        </EtatVide>
+      </>
+    );
+  }
+
+  // Obligations urgentes et événements à venir, dans l'ordre des dates : le plus pressé en haut.
+  const aVenir = [
+    ...tableau.urgentes.map((o) => ({
+      cle: `o-${o.titre}`,
+      date: o.date,
+      titre: o.titre,
+      href: "/calendrier/obligations",
+      genre: "Obligation",
+      retard: o.reste < 0,
+      lieu: null as string | null,
+    })),
+    ...tableau.evenements.map((e) => ({
+      cle: `e-${e.id}`,
+      date: e.debut,
+      titre: e.titre,
+      href: `/evenements/${e.id}`,
+      genre: "Événement",
+      retard: false,
+      lieu: e.lieu as string | null,
+    })),
+  ]
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+    .slice(0, 6);
+
+  const chiffres: { libelle: string; valeur: number; detail: string; href: string; icone: NomIcone; alerte: boolean }[] = [
+    { libelle: "Obligations", valeur: tableau.urgentes.length, detail: "à traiter sous 60 jours", href: "/calendrier/obligations", icone: "alerte", alerte: tableau.urgentes.length > 0 },
+  ];
+  if (tableau.orphelins !== null) {
+    chiffres.push({ libelle: "Accès", valeur: tableau.orphelins, detail: "sans repreneur", href: "/cloud/acces", icone: "cle", alerte: tableau.orphelins > 0 });
+  }
+  chiffres.push(
+    { libelle: "Événements", valeur: tableau.aVenir, detail: "à venir", href: "/evenements", icone: "calendrier", alerte: false },
+    { libelle: "Documents", valeur: tableau.documents, detail: "dans la mémoire", href: "/cloud", icone: "document", alerte: false },
+  );
+
   return (
-    <Cadre>
-      <Titre icone="accueil" sousTitre={tableau && "Où en est l’association aujourd’hui."}>
-        {active ? active.nom : "Accueil"}
+    <>
+      <Titre icone="accueil" sousTitre="Où en est l’association aujourd’hui.">
+        {active?.nom}
       </Titre>
 
-      {tableau && (
-        <div className="flex flex-col gap-6">
-          <ul className="flex flex-wrap gap-3">
-            {actions.map((a, i) => (
-              <li key={a.href}>
-                <Link
-                  href={a.href}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-bouton border border-brun px-4 py-2 font-semibold ${
-                    i === 0 ? "bg-terracotta text-papier shadow-carte hover:brightness-110" : "bg-papier hover:bg-sable"
-                  }`}
-                >
-                  <Icone nom={a.icone} />
-                  {a.titre}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Tuile libelle="Documents" valeur={tableau.documents} detail="dans la mémoire" icone="document" href="/cloud" />
-            <Tuile libelle="Événements" valeur={tableau.aVenir} detail="à venir" icone="calendrier" href="/evenements" />
-            <Tuile
-              libelle="Obligations"
-              valeur={tableau.urgentes.length}
-              detail="à traiter sous 60 jours"
-              icone="alerte"
-              href="/calendrier/obligations"
-              alerte={tableau.urgentes.length > 0}
-            />
-            {tableau.orphelins !== null && (
-              <Tuile
-                libelle="Accès"
-                valeur={tableau.orphelins}
-                detail="sans repreneur"
-                icone="cle"
-                href="/cloud/acces"
-                alerte={tableau.orphelins > 0}
-              />
-            )}
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card ombre className="flex flex-col gap-3">
-              <h2 className="text-2xl">Prochaines échéances</h2>
-              {tableau.urgentes.length === 0 && tableau.evenements.length === 0 && <p>Rien d’urgent pour le moment.</p>}
-              <ul className="flex flex-col gap-2">
-                {tableau.urgentes.slice(0, 4).map((o) => (
-                  <li key={o.titre} className="flex flex-wrap items-center gap-2 border-b border-sable pb-2">
-                    <Badge ton={o.reste < 0 ? "terracotta" : "moutarde"}>{o.reste < 0 ? "En retard" : jour(o.date)}</Badge>
-                    <Link href="/calendrier/obligations" className="min-w-0 break-words hover:underline">
-                      {o.titre}
-                    </Link>
-                  </li>
-                ))}
-                {tableau.evenements.map((e) => (
-                  <li key={e.id} className="flex flex-wrap items-center gap-2 border-b border-sable pb-2">
-                    <Badge>{jour(e.debut)}</Badge>
-                    <Link href="/evenements" className="min-w-0 break-words font-semibold hover:underline">
-                      {e.titre}
-                    </Link>
-                    {e.lieu && <span className="text-sm">{e.lieu}</span>}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-
-            <Card ombre className="flex flex-col gap-3">
-              <h2 className="text-2xl">Activité récente</h2>
-              {tableau.activite.length === 0 && <p>Aucune activité : commencez par déposer un document.</p>}
-              <ul className="flex flex-col gap-2">
-                {tableau.activite.map((a) => (
-                  <li key={a.id} className="flex flex-wrap items-center gap-2 border-b border-sable pb-2">
-                    <Badge ton={a.type === "suppression" ? "terracotta" : "sauge"}>{ACTIVITES[a.type]}</Badge>
-                    <span className="min-w-0 flex-1 break-words">{a.objet}</span>
-                    <span className="text-sm">{jour(a.date)}</span>
-                  </li>
-                ))}
-              </ul>
-              {membre.role === "bureau" && (
-                <Link href="/journal" className="font-semibold underline">
-                  Tout le journal
-                </Link>
-              )}
-            </Card>
-          </div>
-
-          {tableau.tresorerie && (
-            <Card ombre className="flex flex-col gap-2">
-              <h2 className="text-2xl">Budget</h2>
-              <Progression valeur={tableau.tresorerie.depense} max={tableau.tresorerie.prevu} label="Part du budget dépensée" />
-              <p>
-                {euros(tableau.tresorerie.depense)} dépensés sur {euros(tableau.tresorerie.prevu)} · solde{" "}
-                <strong className={tableau.tresorerie.solde < 0 ? "text-terracotta" : ""}>
-                  {euros(tableau.tresorerie.solde)}
-                </strong>
-              </p>
-              <Link href="/tresorerie" className="font-semibold underline">
-                Voir la trésorerie
-              </Link>
-            </Card>
-          )}
-        </div>
-      )}
-
-      <h2 className="mt-8 mb-3 text-2xl">Tous les modules</h2>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {MODULES.map((m) => (
-          <li key={m.href}>
+      <ul className="mb-6 flex flex-wrap gap-3">
+        {actions.map((a, i) => (
+          <li key={a.href}>
             <Link
-              href={m.href}
-              className="flex h-full flex-col items-center gap-2 rounded-carte border border-brun bg-papier p-4 text-center font-semibold hover:bg-sable"
+              href={a.href}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-bouton border border-brun px-4 py-2 font-semibold ${
+                i === 0 ? "bg-terracotta text-papier shadow-carte hover:brightness-110" : "bg-papier hover:bg-sable"
+              }`}
             >
-              <Icone nom={m.icone} className="size-7" />
-              {m.titre}
+              <Icone nom={a.icone} />
+              {a.titre}
             </Link>
           </li>
         ))}
       </ul>
-    </Cadre>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <Card ombre className="flex flex-col gap-3">
+            <h2 className="text-2xl">À venir</h2>
+            {aVenir.length === 0 && <p>Rien d’urgent pour le moment.</p>}
+            <ul className="flex flex-col">
+              {aVenir.map((x) => (
+                <li key={x.cle} className="flex flex-wrap items-center gap-2 border-b border-sable py-2 last:border-b-0">
+                  <Badge ton={x.retard ? "terracotta" : x.genre === "Obligation" ? "moutarde" : "sable"}>
+                    {x.retard ? "En retard" : jour(x.date)}
+                  </Badge>
+                  <Link href={x.href} className="min-w-0 flex-1 font-semibold break-words hover:underline">
+                    {x.titre}
+                  </Link>
+                  <span className="text-sm">{x.lieu ? `${x.genre}, ${x.lieu}` : x.genre}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+
+          <Card className="flex flex-col gap-3">
+            <h2 className="text-2xl">Activité récente</h2>
+            {tableau.activite.length === 0 && <p>Aucune activité : commence par déposer un document.</p>}
+            <ul className="flex flex-col">
+              {tableau.activite.map((a) => (
+                <li key={a.id} className="flex flex-wrap items-center gap-2 border-b border-sable py-2 last:border-b-0">
+                  <Badge ton={a.type === "suppression" ? "terracotta" : "sauge"}>{ACTIVITES[a.type] ?? a.type}</Badge>
+                  <span className="min-w-0 flex-1 break-words">{a.objet}</span>
+                  <span className="text-sm">{jour(a.date)}</span>
+                </li>
+              ))}
+            </ul>
+            {membre.role === "bureau" && (
+              <Link href="/journal" className="font-semibold underline">
+                Tout le journal
+              </Link>
+            )}
+          </Card>
+        </div>
+
+        <Card className="flex h-fit flex-col gap-3">
+          <h2 className="text-2xl">En chiffres</h2>
+          <ul className="flex flex-col">
+            {chiffres.map((c) => (
+              <li key={c.libelle} className="border-b border-sable last:border-b-0">
+                <Link href={c.href} className="flex min-h-11 items-center gap-3 py-2 hover:bg-sable">
+                  <Icone nom={c.icone} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{c.libelle}</span>
+                    <span className="block text-sm">{c.detail}</span>
+                  </span>
+                  <strong className={`font-titre text-3xl ${c.alerte ? "text-terracotta" : ""}`}>{c.valeur}</strong>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {tableau.tresorerie && (
+            <div className="flex flex-col gap-2 border-t border-brun pt-3">
+              <h3 className="text-xl">Budget</h3>
+              <Progression valeur={tableau.tresorerie.depense} max={tableau.tresorerie.prevu} label="Part du budget dépensée" />
+              <p className="text-sm">
+                {euros(tableau.tresorerie.depense)} dépensés sur {euros(tableau.tresorerie.prevu)}, solde{" "}
+                <strong className={tableau.tresorerie.solde < 0 ? "text-terracotta" : ""}>{euros(tableau.tresorerie.solde)}</strong>
+              </p>
+              <Link href="/tresorerie" className="font-semibold underline">
+                Voir la trésorerie
+              </Link>
+            </div>
+          )}
+        </Card>
+      </div>
+    </>
   );
 }
