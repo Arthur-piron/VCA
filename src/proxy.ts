@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { attente, categorie } from "@/lib/debit";
 
-const PUBLIC = ["/connexion", "/connexion/oubli", "/connexion/confirmer", "/invitation", "/opengraph-image", "/confidentialite"];
+const PUBLIC = ["/connexion", "/connexion/oubli", "/connexion/confirmer", "/invitation", "/opengraph-image", "/confidentialite", "/fonctionnalites"];
+const PUBLIC_PREFIXES = ["/inscription/e/", "/agenda/e/", "/partage/", "/api/public/"];
 
 /** Rafraîchit la session Supabase et protège les pages privées. */
 export async function proxy(request: NextRequest) {
@@ -49,7 +50,7 @@ export async function proxy(request: NextRequest) {
   if (pathname === "/") return NextResponse.redirect(new URL(connecte ? "/accueil" : "/connexion", request.url));
 
   // Les inscriptions et pages d'événement publiques se consultent sans compte.
-  if (!connecte && !PUBLIC.includes(pathname) && !pathname.startsWith("/inscription/e/") && !pathname.startsWith("/agenda/e/")) {
+  if (!connecte && !PUBLIC.includes(pathname) && !PUBLIC_PREFIXES.some((p) => pathname.startsWith(p))) {
     return NextResponse.redirect(new URL("/connexion", request.url));
   }
   return response;

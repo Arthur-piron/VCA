@@ -1,64 +1,79 @@
 import Link from "next/link";
+import { Alerte, Avatar, Badge, Envoyer, Input } from "@/components/ui";
 import { seConnecter } from "@/lib/auth/actions";
-import { COMPTES_DEMO } from "./comptes-demo";
+import { CARTES_DEMO } from "./comptes-demo";
+import { Coquille } from "./Coquille";
 import { essayerLaDemo } from "./demo";
 
+export const metadata = { title: "Connexion" };
+
 const ERREURS: Record<string, string> = {
-  identifiants: "Email ou mot de passe incorrect.",
-  demo: "La démo n'est pas disponible pour le moment.",
-  acces: "Ce compte n'a pas accès à cette page.",
+  identifiants: "Email ou mot de passe incorrect. Vérifie ta saisie ou demande un nouveau lien.",
+  demo: "La démo n'est pas disponible pour le moment. Connecte-toi avec ton compte.",
+  acces: "Ce compte n'a pas accès à cette page. Connecte-toi avec un autre compte.",
 };
 
-const champ = "rounded-bouton border-2 border-brun bg-white px-3 py-2";
+const lien = "font-semibold underline underline-offset-4 hover:text-terracotta";
 
 export default async function Connexion({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
   const { erreur } = await searchParams;
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6">
-      <h1 className="text-4xl">
+    <Coquille>
+      <h1 className="text-3xl sm:text-4xl">
         <span className="surligne">Connexion</span>
       </h1>
-      <form action={seConnecter} className="flex flex-col gap-4 rounded-carte border-2 border-brun bg-papier p-6 shadow-carte">
-        <label className="flex flex-col gap-1">
-          Email
-          <input name="email" type="email" required autoComplete="email" className={champ} />
-        </label>
-        <label className="flex flex-col gap-1">
-          Mot de passe
-          <input name="password" type="password" required autoComplete="current-password" className={champ} />
-        </label>
-        {erreur && ERREURS[erreur] && (
-          <p role="alert" className="text-terracotta">
-            {ERREURS[erreur]}
-          </p>
-        )}
-        <button className="rounded-bouton border-2 border-brun bg-terracotta px-4 py-2 font-semibold text-papier">
-          Se connecter
-        </button>
-      </form>
-      <section className="flex flex-col gap-3 rounded-carte border-2 border-brun bg-moutarde p-6 shadow-carte">
-        <h2 className="text-2xl">Essayer la démo</h2>
-        <p className="text-sm">Choisissez un rôle, sans mot de passe à saisir.</p>
-        <form action={essayerLaDemo} className="flex flex-col gap-2">
-          {COMPTES_DEMO.map((c) => (
+      {erreur && ERREURS[erreur] && <Alerte ton="erreur">{ERREURS[erreur]}</Alerte>}
+
+      <section aria-labelledby="demo" className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <h2 id="demo" className="text-xl">
+            Essaie la démo
+          </h2>
+          <Badge ton="moutarde">Données fictives, sans mot de passe</Badge>
+        </div>
+        <form action={essayerLaDemo} className="grid gap-3 sm:grid-cols-2">
+          {CARTES_DEMO.map((c) => (
             <button
               key={c.login}
               name="login"
               value={c.login}
-              className="rounded-bouton border-2 border-brun bg-papier px-4 py-2 text-left hover:bg-sable"
+              className="flex min-h-16 items-center gap-3 rounded-carte border border-brun bg-papier p-3 text-left transition hover:bg-sable hover:shadow-carte active:translate-x-px active:translate-y-px motion-reduce:transition-none sm:[&:last-of-type:nth-of-type(odd)]:col-span-2"
             >
-              <span className="font-semibold">{c.titre}</span>
-              <span className="block text-sm">{c.detail}</span>
+              <Avatar nom={c.nom} className="size-11 text-base" />
+              <span className="min-w-0">
+                <span className="block font-semibold leading-tight">{c.titre}</span>
+                <span className="block text-sm leading-snug">{c.detail}</span>
+              </span>
             </button>
           ))}
         </form>
       </section>
-      <Link href="/connexion/oubli" className="font-semibold underline">
-        Mot de passe oublié ?
-      </Link>
-      <Link href="/invitation" className="font-semibold underline">
-        J’ai reçu une invitation
-      </Link>
-    </main>
+
+      <form action={seConnecter} className="flex flex-col gap-3 border-t border-brun pt-5">
+        <h2 className="text-xl">Ou connecte-toi</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Input id="email" name="email" type="email" label="Email" required autoComplete="email" />
+          <Input id="password" name="password" type="password" label="Mot de passe" required autoComplete="current-password" />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Envoyer enCours="Connexion…">Se connecter</Envoyer>
+          <Link href="/connexion/oubli" className={lien}>
+            Mot de passe oublié ?
+          </Link>
+        </div>
+      </form>
+
+      <nav aria-label="Pour aller plus loin" className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+        <Link href="/invitation" className={lien}>
+          J&apos;ai reçu une invitation
+        </Link>
+        <Link href="/fonctionnalites" className={lien}>
+          Découvrir les fonctionnalités
+        </Link>
+        <Link href="/confidentialite" className={lien}>
+          Confidentialité et sécurité
+        </Link>
+      </nav>
+    </Coquille>
   );
 }
