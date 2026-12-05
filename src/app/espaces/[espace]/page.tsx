@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card } from "@/components/ui";
+import { Badge, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { getContexte } from "@/lib/espaces";
+import { ongletsEspace } from "../onglets";
 import { TableauDeBord } from "../TableauDeBord";
 
 export default async function PageEspace({ params }: { params: Promise<{ espace: string }> }) {
@@ -13,15 +14,14 @@ export default async function PageEspace({ params }: { params: Promise<{ espace:
 
   return (
     <>
-      <h1 className="text-4xl">
-        <span className="surligne">{espace.nom}</span>
-      </h1>
-      {espace.description && <p className="mt-2">{espace.description}</p>}
-      {membres.some((m) => m.role === "admin_espace" && m.espace_id === espace.id) && (
-        <Link href={`/espaces/${espace.slug}/admin`} className="mt-3 inline-block font-semibold underline">
-          Tableau de bord admin →
-        </Link>
-      )}
+      <Titre icone="personnes" sousTitre={espace.description}>
+        {espace.nom}
+      </Titre>
+      <Onglets
+        onglets={ongletsEspace(espace.slug, membres.some((m) => m.role === "admin_espace" && m.espace_id === espace.id))}
+        actif={`/espaces/${espace.slug}`}
+        label="Sections de l'espace"
+      />
       {active?.espace_id === espace.id && (
         <>
           <h2 className="mt-8 text-2xl">En ce moment : {active.nom}</h2>
@@ -29,9 +29,6 @@ export default async function PageEspace({ params }: { params: Promise<{ espace:
         </>
       )}
       <h2 className="mt-8 text-2xl">Annuaire des assos</h2>
-      <Link href="/espaces/nouveau" className="mt-2 inline-block font-semibold underline">
-        Démarrer une asso →
-      </Link>
       <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {annuaire.map((a) => (
           <li key={a.id}>
@@ -48,7 +45,18 @@ export default async function PageEspace({ params }: { params: Promise<{ espace:
           </li>
         ))}
       </ul>
-      {annuaire.length === 0 && <Card className="mt-4">Aucune asso pour le moment.</Card>}
+      {annuaire.length === 0 && (
+        <EtatVide
+          className="mt-4"
+          action={
+            <Link href="/espaces/nouveau" className="font-semibold underline">
+              Démarrer une asso
+            </Link>
+          }
+        >
+          Aucune asso pour le moment.
+        </EtatVide>
+      )}
     </>
   );
 }

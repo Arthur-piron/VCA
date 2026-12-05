@@ -8,31 +8,33 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Confirmer } from "@/components/ui/Confirmer";
 import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
 import { ROLES_ASSO } from "@/lib/espaces/membres";
 import { inviter, modifierMembre, type Retour } from "./membres-actions";
 
 export type Membre = { id: string; nom: string; role: string; poste: string | null };
 
-const liste = "rounded-bouton border border-brun bg-papier px-3 py-2";
+// Listes à largeur de leur contenu, côte à côte avec les boutons.
+const liste = "w-auto!";
 
 function Choix({ role = "membre", poste }: { role?: string; poste?: string | null }) {
   return (
     <>
-      <select name="role" aria-label="Rôle" defaultValue={role} className={liste}>
+      <Select name="role" aria-label="Rôle" defaultValue={role} className={liste}>
         {Object.entries(ROLES_ASSO).map(([cle, texte]) => (
           <option key={cle} value={cle}>
             {texte}
           </option>
         ))}
-      </select>
-      <select name="poste" aria-label="Poste" defaultValue={poste ?? ""} className={liste}>
+      </Select>
+      <Select name="poste" aria-label="Poste" defaultValue={poste ?? ""} className={liste}>
         <option value="">Sans poste</option>
         {Object.entries(POSTES).map(([cle, p]) => (
           <option key={cle} value={cle}>
             {p.label}
           </option>
         ))}
-      </select>
+      </Select>
     </>
   );
 }

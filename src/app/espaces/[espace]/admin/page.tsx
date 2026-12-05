@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card } from "@/components/ui";
+import { Badge, Card, Onglets, Titre } from "@/components/ui";
 import { getContexte } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
+import { ongletsEspace } from "../../onglets";
 
 const quand = new Intl.DateTimeFormat("fr-FR", {
   dateStyle: "medium",
@@ -82,12 +83,10 @@ export default async function Dashboard({ params }: { params: Promise<{ espace: 
 
   return (
     <>
-      <Link href={`/espaces/${espace.slug}`} className="text-sm underline">
-        ← {espace.nom}
-      </Link>
-      <h1 className="mt-2 text-4xl">
-        <span className="surligne">Tableau de bord</span>
-      </h1>
+      <Titre icone="personnes" sousTitre={espace.nom}>
+        Tableau de bord
+      </Titre>
+      <Onglets onglets={ongletsEspace(espace.slug, true)} actif={`/espaces/${espace.slug}/admin`} label="Sections de l'espace" />
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {chiffres.map(([label, valeur]) => (

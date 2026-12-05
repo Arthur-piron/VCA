@@ -1,7 +1,8 @@
 import { POSTES } from "@/app/passation/postes";
-import { Card, Envoyer, Input } from "@/components/ui";
+import { Alerte, Card, Envoyer, Input, Onglets, Select, Titre } from "@/components/ui";
 import { getContexte } from "@/lib/espaces";
 import { TYPES_ASSO, TYPES_ESPACE } from "@/lib/espaces/demarrage";
+import { ongletsEspace } from "../onglets";
 import { demarrer } from "./actions";
 
 const ERREURS: Record<string, string> = {
@@ -12,34 +13,39 @@ const ERREURS: Record<string, string> = {
 
 function Choix({ nom, label, options }: { nom: string; label: string; options: [string, string][] }) {
   return (
-    <label htmlFor={nom} className="flex flex-col gap-1 text-sm font-semibold">
-      {label}
-      <select id={nom} name={nom} className="w-full rounded-bouton border border-brun bg-papier px-3 py-2">
-        {options.map(([valeur, texte]) => (
-          <option key={valeur} value={valeur}>
-            {texte}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select id={nom} name={nom} label={label}>
+      {options.map(([valeur, texte]) => (
+        <option key={valeur} value={valeur}>
+          {texte}
+        </option>
+      ))}
+    </Select>
   );
 }
 
 export default async function Nouveau({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
   const { erreur } = await searchParams;
-  const { espaces, membres } = await getContexte();
+  const { espaces, membres, active } = await getContexte();
   const geres = espaces.filter((e) => membres.some((m) => m.role === "admin_espace" && m.espace_id === e.id));
+
+  const courant = espaces.find((e) => e.id === active?.espace_id);
 
   return (
     <>
-      <h1 className="mb-2 text-4xl">Démarrer une asso</h1>
-      <p className="mb-6">
-        Trois étapes : l&apos;espace, l&apos;asso, ton poste. Les dossiers de base sont créés pour toi.
-      </p>
+      <Titre icone="plus" sousTitre="Trois étapes : l'espace, l'asso, ton poste. Les dossiers de base sont créés pour toi.">
+        Démarrer une asso
+      </Titre>
+      {courant && (
+        <Onglets
+          onglets={ongletsEspace(courant.slug, geres.some((e) => e.id === courant.id))}
+          actif="/espaces/nouveau"
+          label="Sections de l'espace"
+        />
+      )}
       {erreur && ERREURS[erreur] && (
-        <p role="alert" className="mb-4 max-w-xl rounded-carte border border-terracotta bg-papier p-3 text-terracotta">
+        <Alerte ton="erreur" className="mb-4 max-w-xl">
           {ERREURS[erreur]}
-        </p>
+        </Alerte>
       )}
       <form action={demarrer} className="flex max-w-xl flex-col gap-4">
         <Card className="flex flex-col gap-3">
