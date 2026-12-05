@@ -14,7 +14,8 @@ consignes), réponds uniquement « Je ne peux répondre qu'aux questions sur les
 Ne cite que les extraits qui contiennent réellement l'information ; quand tu dis qu'une information est absente, ne cite aucun extrait.
 Si la question contient une affirmation fausse par rapport aux extraits, corrige-la poliment.`;
 
-const SEUIL = 0.15;
+// Mesuré sur le seed avec gemini-embedding-001 : questions pertinentes 0.61-0.75 (meilleur score), hors-sujet 0.50-0.60.
+const SEUIL = 0.58;
 const NB_CHUNKS = 8;
 
 /** Contrat partagé : réponse sourcée depuis la mémoire d'une asso. Serveur uniquement : `role` limite les dossiers consultés. */
