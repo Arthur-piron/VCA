@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { AppLayout, Badge, Card } from "@/components/ui";
+import { Alerte, Badge, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { detecterManques, MESSAGE_QUOTA, QuotaError, type ManquesPoste } from "@/lib/ai";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
-import { LIENS } from "@/app/wiki/liens";
+import { ONGLETS_PASSATION } from "../onglets";
 
 export default async function Manques() {
   const asso = await getAssoActive();
@@ -21,14 +21,13 @@ export default async function Manques() {
   const total = postes.flatMap((p) => p.manques).filter((x) => !x.couvert).length;
 
   return (
-    <AppLayout liens={LIENS}>
-      <Link href="/passation" className="text-sm underline">← Passation</Link>
-      <h1 className="mt-2 mb-2 text-4xl">Ce qu'il manque pour la passation</h1>
-      <p className="mb-6 text-brun/80">
-        L'IA compare les documents de l'asso aux sujets qu'un successeur doit retrouver, poste par poste.
-      </p>
-      {!autorise && <p>Réservé au bureau et aux anciens.</p>}
-      {erreur && <p role="alert" className="text-terracotta">{erreur}</p>}
+    <>
+      <Titre icone="fleche" sousTitre="L'IA compare les documents de l'asso aux sujets qu'un successeur doit retrouver, poste par poste.">
+        Ce qu'il manque pour la passation
+      </Titre>
+      <Onglets onglets={ONGLETS_PASSATION} actif="/passation/manques" label="Passation" />
+      {!autorise && <EtatVide>Réservé au bureau et aux anciens.</EtatVide>}
+      {erreur && <Alerte ton="erreur">{erreur}</Alerte>}
       {autorise && !erreur && (
         <>
           <p className="mb-4 font-semibold">{total === 0 ? "Tout est couvert." : `${total} sujet${total > 1 ? "s" : ""} à compléter.`}</p>
@@ -55,6 +54,6 @@ export default async function Manques() {
           </p>
         </>
       )}
-    </AppLayout>
+    </>
   );
 }

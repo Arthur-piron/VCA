@@ -1,11 +1,13 @@
-import { Cadre } from "@/app/accueil/Cadre";
+import Link from "next/link";
+import { EtatVide, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getAssoActive } from "@/lib/espaces";
-import Link from "next/link";
 import { Passation, type PassationData } from "./Passation";
 import { Demarrer } from "./Demarrer";
+import { ONGLETS_PASSATION } from "./onglets";
 
+const LIEN = "rounded-bouton border border-brun bg-papier px-4 py-2 font-semibold hover:bg-sable";
 
 export default async function PagePassation() {
   const asso = await getAssoActive();
@@ -17,24 +19,24 @@ export default async function PagePassation() {
   const passations = (data ?? []) as PassationData[];
   const peut = m.role === "bureau" || m.role === "ancien";
   return (
-    <Cadre>
-      <h1 className="mb-2 text-4xl">Passation{asso ? ` — ${asso.nom}` : ""}</h1>
-      <p className="mb-3 text-brun/80">Checklist par poste, entretien guidé avec le sortant, fiche de poste.</p>
-      <p className="mb-6 flex flex-wrap gap-4 font-semibold text-terracotta">
-        {(m.role === "bureau" || m.role === "admin_espace") && <Link className="underline" href="/passation/cloture">Clôturer une passation</Link>}
-        {m.role !== "membre" && <Link className="underline" href="/passation/export">Exporter le guide en PDF</Link>}
-        <Link className="underline" href="/passation/manques">Voir ce qu'il manque</Link>
-        <Link className="underline" href="/espaces">Changer d&apos;asso</Link>
-      </p>
+    <>
+      <Titre
+        icone="fleche"
+        sousTitre="Checklist par poste, entretien guidé avec le sortant, fiche de poste."
+        actions={m.role !== "membre" ? <Link className={LIEN} href="/passation/export">Exporter le guide en PDF</Link> : undefined}
+      >
+        Passation
+      </Titre>
+      <Onglets onglets={ONGLETS_PASSATION} actif="/passation" label="Passation" />
       {!peut ? (
-        <p>Réservé au bureau et aux anciens.</p>
+        <EtatVide>Réservé au bureau et aux anciens.</EtatVide>
       ) : (
         <div className="flex max-w-3xl flex-col gap-6">
           <Demarrer />
-          {passations.length === 0 && <p>Aucune passation en cours : choisissez un poste pour commencer.</p>}
+          {passations.length === 0 && <EtatVide>Aucune passation en cours : choisis un poste pour commencer.</EtatVide>}
           {passations.map((p) => <Passation key={p.id} p={p} />)}
         </div>
       )}
-    </Cadre>
+    </>
   );
 }

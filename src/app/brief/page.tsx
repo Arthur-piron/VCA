@@ -1,10 +1,10 @@
 import { sansMarkdown } from "@/lib/texte";
 import Link from "next/link";
-import { AppLayout, Card } from "@/components/ui";
+import { Alerte, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { MESSAGE_QUOTA, QuotaError } from "@/lib/ai";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
-import { LIENS } from "@/app/wiki/liens";
+import { ONGLETS_PASSATION } from "../passation/onglets";
 import { collecterDonnees, synthese } from "./donnees";
 
 export default async function Brief() {
@@ -12,10 +12,13 @@ export default async function Brief() {
   const m = await requireMember(asso?.id);
   if (!m.assoId) {
     return (
-      <AppLayout liens={LIENS}>
-        <h1 className="mb-2 text-4xl">Brief du nouveau bureau</h1>
-        <p>Choisis d'abord une asso. <Link href="/espaces" className="underline">Changer d'asso</Link></p>
-      </AppLayout>
+      <>
+        <Titre icone="fleche">Brief du nouveau bureau</Titre>
+        <Onglets onglets={ONGLETS_PASSATION} actif="/brief" label="Passation" />
+        <EtatVide action={<Link href="/espaces" className="font-semibold text-terracotta underline">Changer d&apos;asso</Link>}>
+          Choisis d&apos;abord une asso.
+        </EtatVide>
+      </>
     );
   }
   const donnees = await collecterDonnees(m.assoId, asso?.nom ?? "l'asso");
@@ -35,16 +38,18 @@ export default async function Brief() {
   const fr = (d: string) => new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 
   return (
-    <AppLayout liens={LIENS}>
-      <h1 className="mb-2 text-4xl">Brief du nouveau bureau{asso ? ` — ${asso.nom}` : ""}</h1>
-      <p className="mb-6 text-brun/80">L'essentiel à savoir pour bien démarrer le mandat.</p>
+    <>
+      <Titre icone="fleche" sousTitre="L'essentiel à savoir pour bien démarrer le mandat.">
+        Brief du nouveau bureau
+      </Titre>
+      <Onglets onglets={ONGLETS_PASSATION} actif="/brief" label="Passation" />
       <div className="flex max-w-4xl flex-col gap-6">
         {texte && (
           <Card ombre>
             <p className="whitespace-pre-wrap">{sansMarkdown(texte)}</p>
           </Card>
         )}
-        {erreur && <p role="alert" className="text-terracotta">{erreur}</p>}
+        {erreur && <Alerte ton="erreur">{erreur}</Alerte>}
         <div className="grid gap-6 md:grid-cols-2">
           {blocs.map((b) => (
             <Card key={b.titre}>
@@ -62,6 +67,6 @@ export default async function Brief() {
           ))}
         </div>
       </div>
-    </AppLayout>
+    </>
   );
 }

@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { EtatVide, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
 import { POSTES, type ItemChecklist } from "../postes";
+import { ONGLETS_PASSATION } from "../onglets";
 import { Imprimer } from "./Imprimer";
 
 export const metadata = { title: "Guide de passation" };
@@ -19,18 +20,16 @@ export default async function ExportPassation() {
     .eq("asso_id", assoId ?? "")
     .order("poste");
   if (error) throw new Error(`passations: ${error.message}`);
+  const titre = `Guide de passation${asso ? ` — ${asso.nom}` : ""}`;
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-8">
-      <div className="flex items-center justify-between gap-3 print:hidden">
-        <Link href="/passation" className="font-semibold text-terracotta">
-          ← Passation
-        </Link>
-        {autorise && <Imprimer />}
-      </div>
-      <h1 className="text-4xl">Guide de passation{asso ? ` — ${asso.nom}` : ""}</h1>
-      {!autorise && <p>Réservé au bureau et aux anciens.</p>}
-      {autorise && data.length === 0 && <p>Aucune passation à exporter.</p>}
+    <div className="flex max-w-3xl flex-col gap-6">
+      <Titre icone="fleche" actions={autorise ? <Imprimer /> : undefined}>{titre}</Titre>
+      <Onglets onglets={ONGLETS_PASSATION} actif="/passation" label="Passation" />
+      {/* Imprimable : la feuille d'impression masque <header> et <nav> (le titre du kit), le guide garde donc son propre titre. */}
+      <h1 className="hidden text-4xl print:block">{titre}</h1>
+      {!autorise && <EtatVide>Réservé au bureau et aux anciens.</EtatVide>}
+      {autorise && data.length === 0 && <EtatVide>Aucune passation à exporter.</EtatVide>}
       {autorise &&
         data.map((p) => (
           <section key={p.id} className="flex flex-col gap-3 border-t border-brun pt-4">
@@ -56,6 +55,6 @@ export default async function ExportPassation() {
             )}
           </section>
         ))}
-    </main>
+    </div>
   );
 }

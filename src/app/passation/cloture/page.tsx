@@ -1,18 +1,16 @@
-import { Cadre } from "@/app/accueil/Cadre";
-import { Badge, Button, Card } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Onglets, Select, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
+import { ONGLETS_PASSATION } from "../onglets";
 import { cloturerPassation } from "./actions";
 
 const ERREURS: Record<string, string> = {
   droits: "Seul le bureau (ou l'admin de l'espace) peut clôturer une passation.",
-  champs: "Choisissez deux personnes différentes et cochez la confirmation.",
+  champs: "Choisis deux personnes différentes et coche la confirmation.",
   membres: "Le sortant doit être au bureau et l'entrant membre de l'association.",
-  enregistrement: "La clôture a échoué en cours de route : vérifiez les rôles puis relancez.",
+  enregistrement: "La clôture a échoué en cours de route : vérifie les rôles puis relance.",
 };
-
-const SELECT = "rounded-bouton border border-brun bg-papier px-3 py-2";
 
 export default async function CloturePage({
   searchParams,
@@ -42,12 +40,11 @@ export default async function CloturePage({
   const autorise = role === "bureau" || role === "admin_espace";
 
   return (
-    <Cadre>
+    <>
+      <Titre icone="fleche">Clôturer la passation</Titre>
+      <Onglets onglets={ONGLETS_PASSATION} actif="/passation/cloture" label="Passation" />
       <div className="flex max-w-2xl flex-col gap-6">
-        <h1 className="text-4xl">
-          Clôturer la <span className="surligne">passation</span>
-        </h1>
-        {params.erreur && <p className="font-semibold text-terracotta">{ERREURS[params.erreur]}</p>}
+        {params.erreur && ERREURS[params.erreur] && <Alerte ton="erreur">{ERREURS[params.erreur]}</Alerte>}
         {params.ok !== undefined && sortant && entrant && (
           <Card ombre className="flex flex-col gap-2">
             <Badge ton="sauge" className="self-start">Passation clôturée</Badge>
@@ -60,23 +57,17 @@ export default async function CloturePage({
           <Card>
             <form action={cloturerPassation} className="flex flex-col gap-4">
               <input type="hidden" name="asso" value={assoId ?? ""} />
-              <label className="flex flex-col gap-1 text-sm font-semibold">
-                Sortant (bureau)
-                <select name="sortant" required className={SELECT}>
-                  {equipe.filter((m) => m.role === "bureau").map((m) => (
-                    <option key={m.id} value={m.id}>{libelle(m)}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="flex flex-col gap-1 text-sm font-semibold">
-                Entrant
-                <select name="entrant" required defaultValue="" className={SELECT}>
-                  <option value="" disabled>Choisir…</option>
-                  {equipe.map((m) => (
-                    <option key={m.id} value={m.id}>{libelle(m)}</option>
-                  ))}
-                </select>
-              </label>
+              <Select id="sortant" name="sortant" label="Sortant (bureau)" required>
+                {equipe.filter((m) => m.role === "bureau").map((m) => (
+                  <option key={m.id} value={m.id}>{libelle(m)}</option>
+                ))}
+              </Select>
+              <Select id="entrant" name="entrant" label="Entrant" required defaultValue="">
+                <option value="" disabled>Choisir…</option>
+                {equipe.map((m) => (
+                  <option key={m.id} value={m.id}>{libelle(m)}</option>
+                ))}
+              </Select>
               <label className="flex items-start gap-2">
                 <input type="checkbox" name="confirme" required className="mt-1" />
                 Je confirme : les rôles basculent et les accès du sortant passent à l&apos;entrant.
@@ -85,9 +76,9 @@ export default async function CloturePage({
             </form>
           </Card>
         ) : (
-          params.ok === undefined && <p>{ERREURS.droits}</p>
+          params.ok === undefined && <EtatVide>{ERREURS.droits}</EtatVide>
         )}
       </div>
-    </Cadre>
+    </>
   );
 }

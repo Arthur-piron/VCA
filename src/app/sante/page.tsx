@@ -1,14 +1,22 @@
 import Link from "next/link";
-import { Badge, Card } from "@/components/ui";
+import { Alerte, Badge, Card, Onglets, Progression, Titre } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { chargerObligations } from "../calendrier/obligations/donnees";
 import { contexte } from "./commun";
+import { ONGLETS_PASSATION } from "../passation/onglets";
 import { score } from "./score";
 
 export default async function PageSante() {
   const { asso, ...membre } = await contexte();
   // Les accès et documents ne sont lisibles que par le bureau et les anciens : sinon le score serait faux.
-  if (membre.role === "membre") return <Card>Le score de passation est réservé au bureau et aux anciens.</Card>;
+  if (membre.role === "membre")
+    return (
+      <>
+        <Titre icone="fleche">Santé de la passation</Titre>
+        <Onglets onglets={ONGLETS_PASSATION} actif="/sante" label="Passation" />
+        <Alerte>Le score de passation est réservé au bureau et aux anciens.</Alerte>
+      </>
+    );
   const supabase = await createClient();
   const compter = (table: string) => supabase.from(table).select("id", { count: "exact", head: true }).eq("asso_id", asso.id);
   const [passations, acces, documents, wiki, obligations] = await Promise.all([
@@ -35,28 +43,31 @@ export default async function PageSante() {
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-4xl">
-        <span className="surligne">Santé de la passation</span> — {asso.nom}
-      </h1>
-      <Card ombre className="flex flex-col gap-2">
-        <p className="text-6xl font-semibold">{total}/100</p>
-        <progress value={total} max={100} aria-label="Score de passation" className="w-full" />
-      </Card>
-      <Card className="flex flex-col gap-2">
-        <h2 className="text-2xl">Points à traiter</h2>
-        {points.length === 0 && <p>Tout est prêt.</p>}
-        <ul className="flex flex-col gap-2">
-          {points.map((p) => (
-            <li key={p.titre} className="flex flex-wrap items-center gap-2">
-              <Badge ton="moutarde">+{p.gain}</Badge>
-              <Link className="font-semibold underline" href={p.href}>
-                {p.titre}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
-    </div>
+    <>
+      <Titre icone="fleche" sousTitre="Ce qui reste à faire pour que le prochain bureau reprenne sans trou.">
+        Santé de la passation
+      </Titre>
+      <Onglets onglets={ONGLETS_PASSATION} actif="/sante" label="Passation" />
+      <div className="flex max-w-3xl flex-col gap-4">
+        <Card ombre className="flex flex-col gap-2">
+          <p className="text-6xl font-semibold">{total}/100</p>
+          <Progression valeur={total} max={100} label="Score de passation" />
+        </Card>
+        <Card className="flex flex-col gap-2">
+          <h2 className="text-2xl">Points à traiter</h2>
+          {points.length === 0 && <p>Tout est prêt.</p>}
+          <ul className="flex flex-col gap-2">
+            {points.map((p) => (
+              <li key={p.titre} className="flex flex-wrap items-center gap-2">
+                <Badge ton="moutarde">+{p.gain}</Badge>
+                <Link className="font-semibold underline" href={p.href}>
+                  {p.titre}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+    </>
   );
 }
