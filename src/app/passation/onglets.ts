@@ -9,4 +9,5 @@ export const ONGLETS_PASSATION = [
   { href: "/passation/cloture", label: "Clôture" },
   { href: "/passation/frise", label: "Frise" },
   { href: "/passation/quiz", label: "Quiz" },
+  { href: "/passation/dossier", label: "Dossier" },
 ];
