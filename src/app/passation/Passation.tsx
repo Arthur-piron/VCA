@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Badge, Button, Card, Input } from "@/components/ui";
 import { cocher, genererFiche, repondreEntretien } from "./actions";
@@ -82,6 +83,7 @@ export function Passation({ p }: { p: PassationData }) {
           <h3 className="mb-2 text-xl">Fiche de poste</h3>
           <p className="whitespace-pre-wrap">{p.fiche_poste}</p>
           {p.infos_a_transmettre && (<><h3 className="mb-2 mt-4 text-xl">À transmettre</h3><p className="whitespace-pre-wrap">{p.infos_a_transmettre}</p></>)}
+          <Link href={`/passation/quiz?poste=${p.poste}`} className="mt-4 inline-flex min-h-10 items-center rounded-bouton border border-brun bg-papier px-4 py-2 font-semibold hover:bg-sable">Passer le quiz de ce poste</Link>
         </div>
       )}
     </Card>
