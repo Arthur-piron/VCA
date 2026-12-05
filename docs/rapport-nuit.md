@@ -36,3 +36,12 @@ Travail direct sur `main`, sans PR ni branche, commits Conventional Commits. Cha
 ## Alerte déploiement
 
 À la fin de la nuit, https://assohub.vercel.app servait encore une ancienne version : `/` affichait l'ancienne landing, `/fonctionnalites` et `/api/public/evenements` répondaient 307 et 404, alors que `main` est poussé et que le build local passe. Je n'ai pas accès à Vercel : vérifie dans le tableau de bord Vercel le dernier déploiement (build en échec, déploiement Git désactivé ou en attente). Le check « Supabase Preview » est en échec (« Remote migration versions not found in local migrations directory ») : sans lien avec le code, la base distante a des versions de migration absentes du dépôt.
+
+## Ajouts de fin de nuit
+
+- **Dossier de passation** imprimable par poste (Passation → Dossier).
+- **Score de préparation** de la passation en haut de `/passation` (5 critères, jauge et liste « À faire »).
+- **Exports CSV** du bureau (adhésions, trésorerie, contrats, matériel ; l'API `membres` existe sans bouton).
+- **Premiers pas** : carte repliable sur l'accueil pour les nouveaux membres (cookie `pp_vues`, masquable).
+- **Récap hebdo** : section des obligations en retard ou à venir sous 30 jours.
+- **Déploiement de test** : fork `Arthur-piron/VCA` sur https://vca-ten.vercel.app (remote git `fork`). Je pousse sur le vrai dépôt puis sur le fork.
