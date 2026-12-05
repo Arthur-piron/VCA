@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui";
-
-const SELECT = "rounded-bouton border border-brun bg-papier px-3 py-2 focus:outline-2 focus:outline-moutarde";
+import { Button, Select } from "@/components/ui";
 
 type Option = { valeur: string; nom: string };
 
@@ -23,17 +21,14 @@ export function Filtres({
       {champs
         .filter((c) => c.options.length > 0)
         .map((c) => (
-          <label key={c.nom} className="flex flex-col gap-1 text-sm font-semibold">
-            {c.label}
-            <select key={actifs[c.nom]} name={c.nom} defaultValue={actifs[c.nom]} className={SELECT}>
-              <option value="">Tous</option>
-              {c.options.map((o) => (
-                <option key={o.valeur} value={o.valeur}>
-                  {o.nom}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select key={`${c.nom}-${actifs[c.nom]}`} id={`filtre-${c.nom}`} name={c.nom} label={c.label} defaultValue={actifs[c.nom]}>
+            <option value="">Tous</option>
+            {c.options.map((o) => (
+              <option key={o.valeur} value={o.valeur}>
+                {o.nom}
+              </option>
+            ))}
+          </Select>
         ))}
       <Button variant="secondaire">Filtrer</Button>
       {Object.values(actifs).some(Boolean) && (

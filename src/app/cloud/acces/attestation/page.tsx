@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Cadre } from "@/app/accueil/Cadre";
 import { Card, EtatVide } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
@@ -15,9 +14,7 @@ export default async function AttestationPage({ searchParams }: { searchParams: 
 
   if (!assoId || (role !== "bureau" && role !== "ancien")) {
     return (
-      <Cadre>
-        <p>L’attestation est réservée au bureau et aux anciens de l’association.</p>
-      </Cadre>
+      <EtatVide>L’attestation est réservée au bureau et aux anciens de l’association.</EtatVide>
     );
   }
 
@@ -41,10 +38,11 @@ export default async function AttestationPage({ searchParams }: { searchParams: 
   };
 
   return (
-    <Cadre>
+    <>
       <Link href={`/cloud/acces?asso=${assoId}`} className="font-semibold underline print:hidden">
         Retour aux accès
       </Link>
+      {/* <h1> et non <Titre> : la feuille d'impression masque les <header>, et le titre doit figurer sur le papier. */}
       <h1 className="mt-2 text-3xl md:text-4xl">Attestation de transfert des accès</h1>
       <p className="mt-2">
         {asso.data!.nom} · établie le {jour(new Date())}
@@ -86,6 +84,6 @@ export default async function AttestationPage({ searchParams }: { searchParams: 
           </div>
         </>
       )}
-    </Cadre>
+    </>
   );
 }

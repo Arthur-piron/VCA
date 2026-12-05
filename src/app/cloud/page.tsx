@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Cadre } from "@/app/accueil/Cadre";
-import { Badge, Button, Card, Icone, Input, Mascotte } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Icone, Input, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
@@ -10,6 +9,7 @@ import { Filtres } from "./Filtres";
 import { Gerer } from "./Gerer";
 import { MenuActions } from "./MenuActions";
 import { creerDossier, creerDossiersParPoste, telechargerFichier } from "./actions";
+import { ongletsCloud } from "./onglets";
 import { ERREURS, POSTES } from "./postes";
 
 export default async function CloudPage({
@@ -28,10 +28,10 @@ export default async function CloudPage({
 
   if (!assoId) {
     return (
-      <Cadre>
-        <h1 className="text-4xl">Cloud</h1>
-        <p className="mt-4">Choisissez une association pour voir ses dossiers.</p>
-      </Cadre>
+      <>
+        <Titre icone="dossier">Cloud de passation</Titre>
+        <EtatVide>Choisis une association pour voir ses dossiers.</EtatVide>
+      </>
     );
   }
 
@@ -114,15 +114,15 @@ export default async function CloudPage({
   const vue = params.vue === "liste" ? "liste" : "grille";
 
   const bureau = role === "bureau";
+  const onglets = ongletsCloud(assoId, role);
 
   return (
-    <Cadre>
-      <h1 className="text-3xl md:text-4xl">
-        Cloud de <span className="surligne">passation</span>
-      </h1>
-      {params.erreur && ERREURS[params.erreur] && (
-        <Card className="mt-4 border-terracotta text-terracotta">{ERREURS[params.erreur]}</Card>
-      )}
+    <>
+      <Titre icone="dossier" sousTitre="Les documents de l’asso, classés par poste, données sensibles masquées.">
+        Cloud de passation
+      </Titre>
+      <Onglets onglets={onglets} actif={onglets[0].href} label="Sections du cloud" />
+      {params.erreur && ERREURS[params.erreur] && <Alerte ton="erreur">{ERREURS[params.erreur]}</Alerte>}
 
       <form action="/cloud" className="mt-6 flex flex-wrap items-end gap-2">
         <input type="hidden" name="asso" value={assoId} />
@@ -157,14 +157,9 @@ export default async function CloudPage({
 
       <div className="mt-6 grid gap-6 md:grid-cols-[18rem_minmax(0,1fr)]">
         <section className="flex flex-col gap-3">
-          {(role === "bureau" || role === "ancien") && (
-            <Link href={`/cloud/acces?asso=${assoId}`} className="font-semibold underline decoration-moutarde decoration-2">
-              Accès à transmettre
-            </Link>
-          )}
           <h2 className="text-xl">Dossiers</h2>
           {dossiers.length === 0 && (
-            <p>{bureau ? "Aucun dossier : créez ceux des postes ci-dessous." : "Aucun dossier accessible."}</p>
+            <EtatVide>{bureau ? "Aucun dossier : crée ceux des postes ci-dessous." : "Aucun dossier accessible."}</EtatVide>
           )}
           {dossiers.map((d) => (
             <Link
@@ -240,16 +235,13 @@ export default async function CloudPage({
             )}
 
             {documents.length === 0 && (
-              <Card className="flex flex-col items-center gap-3 text-center">
-                <Mascotte className="w-28" />
-                <p>
-                  {liste
-                    ? "Aucun document ne correspond à cette recherche."
-                    : bureau
-                      ? "Dossier vide : déposez un fichier, les données sensibles seront masquées automatiquement."
-                      : "Aucun fichier dans ce dossier pour le moment."}
-                </p>
-              </Card>
+              <EtatVide>
+                {liste
+                  ? "Aucun document ne correspond à cette recherche."
+                  : bureau
+                    ? "Dossier vide : dépose un fichier, les données sensibles seront masquées automatiquement."
+                    : "Aucun fichier dans ce dossier pour le moment."}
+              </EtatVide>
             )}
             {documents.length > 0 && (
               <div className="flex justify-end">
@@ -346,6 +338,6 @@ export default async function CloudPage({
           </section>
         )}
       </div>
-    </Cadre>
+    </>
   );
 }

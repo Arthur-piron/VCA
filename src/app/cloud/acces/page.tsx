@@ -1,19 +1,17 @@
 import Link from "next/link";
-import { Cadre } from "@/app/accueil/Cadre";
-import { Badge, Button, Card, Input } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Input, Onglets, Select, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
+import { ongletsCloud } from "../onglets";
 import { POSTES } from "../postes";
 import { ajouterAcces, transfererAcces } from "./actions";
 
 const ERREURS: Record<string, string> = {
-  droits: "Vous n'avez pas les droits pour cette action.",
-  secret: "Ne saisissez jamais de mot de passe ni de clé : indiquez seulement qui détient l'accès.",
+  droits: "Tu n'as pas les droits pour cette action.",
+  secret: "Ne saisis jamais de mot de passe ni de clé : indique seulement qui détient l'accès.",
   enregistrement: "L'enregistrement a échoué.",
 };
-
-const SELECT = "rounded-bouton border border-brun bg-papier px-3 py-2 focus:outline-2 focus:outline-moutarde";
 
 export default async function AccesPage({
   searchParams,
@@ -26,10 +24,10 @@ export default async function AccesPage({
 
   if (!assoId || (role !== "bureau" && role !== "ancien")) {
     return (
-      <Cadre>
-        <h1 className="text-4xl">Accès à transmettre</h1>
-        <p className="mt-4">Cette liste est réservée au bureau et aux anciens de l'association.</p>
-      </Cadre>
+      <>
+        <Titre icone="cle">Accès à transmettre</Titre>
+        <EtatVide>Cette liste est réservée au bureau et aux anciens de l'association.</EtatVide>
+      </>
     );
   }
 
@@ -62,28 +60,21 @@ export default async function AccesPage({
     !bureauActuel.some((m) => m.id === (a.transfere_a ?? a.detenteur_id));
   const orphelins = acces.data!.filter(orphelin);
 
+  const onglets = ongletsCloud(assoId, role);
+
   return (
-    <Cadre>
-      <Link href={`/cloud?asso=${assoId}`} className="font-semibold underline">
-        Retour au cloud
-      </Link>
-      <h1 className="mt-2 text-4xl">
-        Accès à <span className="surligne">transmettre</span>
-      </h1>
-      <p className="mt-2">Qui détient quoi. Les mots de passe restent dans le coffre de l'asso, jamais ici.</p>
-      {params.erreur && ERREURS[params.erreur] && (
-        <Card className="mt-4 border-terracotta text-terracotta">{ERREURS[params.erreur]}</Card>
-      )}
+    <>
+      <Titre icone="cle" sousTitre="Qui détient quoi. Les mots de passe restent dans le coffre de l'asso, jamais ici.">
+        Accès à transmettre
+      </Titre>
+      <Onglets onglets={onglets} actif={onglets[1].href} label="Sections du cloud" />
+      {params.erreur && ERREURS[params.erreur] && <Alerte ton="erreur">{ERREURS[params.erreur]}</Alerte>}
 
       {orphelins.length > 0 && (
-        <div role="status">
-          <Card ombre className="mt-4 border-terracotta">
-            <p className="font-semibold text-terracotta">
-              {orphelins.length} accès sans repreneur au bureau actuel
-            </p>
-            <p>{orphelins.map((a) => a.service).join(", ")}</p>
-          </Card>
-        </div>
+        <Alerte ton="info" className="mt-4">
+          <p>{orphelins.length} accès sans repreneur au bureau actuel</p>
+          <p className="font-normal">{orphelins.map((a) => a.service).join(", ")}</p>
+        </Alerte>
       )}
       <p className="mt-4">
         <Link href={`/cloud/acces/attestation?asso=${assoId}`} className="font-semibold underline">
@@ -92,7 +83,9 @@ export default async function AccesPage({
       </p>
 
       <div className="mt-6 flex flex-col gap-3">
-        {acces.data!.length === 0 && <p>Aucun accès recensé.</p>}
+        {acces.data!.length === 0 && (
+          <EtatVide>{bureau ? "Aucun accès recensé : ajoute le premier ci-dessous." : "Aucun accès recensé."}</EtatVide>
+        )}
         {acces.data!.map((a) => {
           const actuel = a.transfere_a ?? a.detenteur_id;
           const successeur = bureauActuel.find((m) => m.poste === a.poste && m.id !== actuel);
@@ -117,7 +110,13 @@ export default async function AccesPage({
                 <form action={transfererAcces} className="flex max-w-full flex-wrap items-center gap-2">
                   <input type="hidden" name="asso" value={assoId} />
                   <input type="hidden" name="acces" value={a.id} />
-                  <select name="nouveau" aria-label={`Nouveau détenteur de ${a.service}`} defaultValue={successeur?.id ?? ""} required className={`${SELECT} min-w-0 max-w-full`}>
+                  <Select
+                    name="nouveau"
+                    aria-label={`Nouveau détenteur de ${a.service}`}
+                    defaultValue={successeur?.id ?? ""}
+                    required
+                    className="min-w-0 max-w-full"
+                  >
                     <option value="" disabled>
                       Nouveau détenteur
                     </option>
@@ -127,7 +126,7 @@ export default async function AccesPage({
                         {m.poste ? ` (${nomPoste(m.poste)})` : ""}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   <Button variant="doux">Transférer</Button>
                 </form>
               )}
@@ -144,32 +143,26 @@ export default async function AccesPage({
             <Input id="service" name="service" label="Service" placeholder="Banque, Instagram…" required />
             <Input id="description" name="description" label="Description" />
             <Input id="url" name="url" type="url" label="Adresse du service" />
-            <label className="flex flex-col gap-1 text-sm font-semibold">
-              Poste
-              <select name="poste" className={SELECT}>
-                <option value="">Aucun</option>
-                {POSTES.filter((p) => p.poste).map((p) => (
-                  <option key={p.poste} value={p.poste!}>
-                    {p.nom}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-sm font-semibold">
-              Détenteur
-              <select name="detenteur" className={SELECT}>
-                <option value="">Personne</option>
-                {equipe.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.nom}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select id="poste" name="poste" label="Poste">
+              <option value="">Aucun</option>
+              {POSTES.filter((p) => p.poste).map((p) => (
+                <option key={p.poste} value={p.poste!}>
+                  {p.nom}
+                </option>
+              ))}
+            </Select>
+            <Select id="detenteur" name="detenteur" label="Détenteur">
+              <option value="">Personne</option>
+              {equipe.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nom}
+                </option>
+              ))}
+            </Select>
             <Button>Ajouter</Button>
           </form>
         </Card>
       )}
-    </Cadre>
+    </>
   );
 }

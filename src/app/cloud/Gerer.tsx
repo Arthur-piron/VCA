@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Envoyer, Input, Modal } from "@/components/ui";
+import { Button, Envoyer, Input, Modal, Select } from "@/components/ui";
 import { SOURCES } from "@/lib/cloud/fichiers";
 import { deplacerDocument, etiqueterDocument, renommerDocument, remplacerDocument, supprimerDocument } from "./actions";
 
@@ -62,22 +62,16 @@ export function Gerer({
           </form>
 
           <form action={executer(deplacerDocument)} className="flex flex-wrap items-end gap-2">
-            <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm font-semibold">
-              Dossier
-              <select
-                name="dossier"
-                defaultValue={document.dossierId ?? ""}
-                required
-                className="w-full rounded-bouton border border-brun bg-papier px-3 py-2 focus:outline-2 focus:outline-moutarde"
-              >
+            <div className="min-w-0 flex-1">
+              <Select id={`dossier-${document.id}`} name="dossier" label="Dossier" defaultValue={document.dossierId ?? ""} required>
                 {!document.dossierId && <option value="">Choisir…</option>}
                 {dossiers.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.nom}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </div>
             <Envoyer>Déplacer</Envoyer>
           </form>
           <p className="text-sm">Déplacer change qui peut lire le document, y compris via l’assistant.</p>
