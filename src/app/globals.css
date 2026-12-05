@@ -63,3 +63,44 @@
   padding: 0 0.2em;
   box-decoration-break: clone;
 }
+
+/* Impression (PDF via la boîte d'impression) : encre sur papier, sans chrome de navigation */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+  }
+  aside,
+  nav,
+  header,
+  [role="dialog"],
+  .print\:hidden {
+    display: none !important;
+  }
+  .rounded-carte,
+  section,
+  article,
+  li,
+  tr,
+  blockquote,
+  pre {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  /* Le papier n'a pas de lien cliquable : on écrit l'adresse (hors ancres et liens internes de navigation) */
+  a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.85em;
+    word-break: break-all;
+  }
+}
