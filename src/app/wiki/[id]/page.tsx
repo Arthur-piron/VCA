@@ -22,9 +22,15 @@ export default async function Fiche({
   if (!fiche) notFound();
   const membre = await requireMember(fiche.asso_id);
 
-  const { data: docs } = fiche.sources?.length
-    ? await supabase.from("documents").select("id, titre").in("id", fiche.sources)
-    : { data: [] };
+  // documents.resume vient d'une migration : tant qu'elle manque, on retombe sur les titres seuls.
+  type DocSource = { id: string; titre: string; resume?: string | null };
+  let docs: DocSource[] = [];
+  if (fiche.sources?.length) {
+    const avecResume = await supabase.from("documents").select("id, titre, resume").in("id", fiche.sources);
+    docs = avecResume.error
+      ? ((await supabase.from("documents").select("id, titre").in("id", fiche.sources)).data ?? [])
+      : (avecResume.data ?? []);
+  }
 
   // Autres fiches de l'asso : liens dans le texte et fiches voisines (documents sources communs, même catégorie).
   const { data: autres } = await supabase
@@ -70,12 +76,13 @@ export default async function Fiche({
           {!!docs?.length && (
             <Card>
               <h2 className="mb-2 text-xl">Sources</h2>
-              <ul className="flex flex-wrap gap-2">
+              <ul className={docs.some((d) => d.resume) ? "flex flex-col gap-3" : "flex flex-wrap gap-2"}>
                 {docs.map((d) => (
                   <li key={d.id}>
                     <Link href={`/cloud?doc=${d.id}`}>
                       <Badge ton="sable">{d.titre}</Badge>
                     </Link>
+                    {d.resume && <p className="mt-1 text-sm text-brun/70">{d.resume}</p>}
                   </li>
                 ))}
               </ul>

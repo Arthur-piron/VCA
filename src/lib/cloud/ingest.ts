@@ -1,4 +1,5 @@
 import { embedDocuments } from "@/lib/ai";
+import { resumerDocument } from "@/lib/ai/resume";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decouper } from "./chunks";
 import { messageDoublon, trouverDoublon } from "./empreinte";
@@ -128,6 +129,11 @@ export async function ingestFile(
       throw new ErreurIngestion("enregistrement", erreurChunks);
     }
   }
+
+  // Résumé IA : au mieux, borné à 10 s. Un échec (quota, colonne absente) ne doit jamais faire échouer l'import.
+  await Promise.race([resumerDocument(document.id), new Promise((r) => setTimeout(r, 10_000))]).catch((e) =>
+    console.error("resume", e),
+  );
 
   return { documentId: document.id, maskedCount };
 }
