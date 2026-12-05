@@ -1,4 +1,4 @@
-import { Badge, Button, Card, EtatVide, Envoyer } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Input, Titre } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { basculerPaiement, importer } from "./actions";
 import { contexte, inactif } from "./commun";
@@ -18,19 +18,23 @@ export default async function PageAdhesions({ searchParams }: { searchParams: Pr
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-4xl">
-        <span className="surligne">Adhésions</span> — {asso.nom}
-      </h1>
-      {erreur && <p role="alert" className="font-semibold text-terracotta">Import impossible : fichier CSV « nom;email;cotisation;payée » de 500 Ko maximum.</p>}
-      {importes && <p role="status" className="font-semibold">{Number(importes)} adhérent(s) importé(s), {Number(ignorees)} ligne(s) ignorée(s).</p>}
+      <Titre icone="carte" sousTitre={asso.nom}>
+        Adhésions
+      </Titre>
+      {erreur && <Alerte ton="erreur">Import impossible : fichier CSV « nom;email;cotisation;payée » de 500 Ko maximum.</Alerte>}
+      {importes && (
+        <Alerte ton="succes">
+          {Number(importes)} adhérent(s) importé(s), {Number(ignorees)} ligne(s) ignorée(s).
+        </Alerte>
+      )}
       <p>
         {data.length} adhérent(s) · {data.filter((a) => a.payee).length} à jour · {encaisse.toFixed(2)} € déclarés payés
       </p>
       <Card>
-        <form action={importer} className="flex flex-wrap items-center gap-3">
-          <label className="flex min-w-0 max-w-full flex-col gap-1 font-semibold">
-            Importer un CSV (nom;email;cotisation;payée) <input type="file" name="csv" accept=".csv,text/csv" required className="max-w-full" />
-          </label>
+        <form action={importer} className="flex flex-wrap items-end gap-3">
+          <div className="min-w-0 flex-1">
+            <Input id="csv" label="Importer un CSV (nom;email;cotisation;payée)" name="csv" type="file" accept=".csv,text/csv" required />
+          </div>
           <Envoyer enCours="Import…">Importer</Envoyer>
         </form>
       </Card>
