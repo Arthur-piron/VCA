@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { Cadre } from "@/app/accueil/Cadre";
-import { Card, Envoyer, Input } from "@/components/ui";
+import { Alerte, Card, Envoyer, Input, Titre } from "@/components/ui";
 import { changerMotDePasse, changerNom } from "@/lib/auth/compte";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,13 +28,14 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
   const message = etat ? MESSAGES[etat] : undefined;
 
   return (
-    <Cadre>
-      <h1 className="mb-2 text-4xl">Mon compte</h1>
-      <p className="mb-6">{user.email}</p>
+    <>
+      <Titre icone="personnes" sousTitre={user.email}>
+        Mon compte
+      </Titre>
       {message && (
-        <p role={message.erreur ? "alert" : "status"} className={`mb-4 ${message.erreur ? "text-terracotta" : ""}`}>
+        <Alerte ton={message.erreur ? "erreur" : "succes"} className="mb-4 max-w-md">
           {message.texte}
-        </p>
+        </Alerte>
       )}
       <div className="flex max-w-md flex-col gap-4">
         <Card>
@@ -61,6 +61,6 @@ export default async function Compte({ searchParams }: { searchParams: Promise<{
           </form>
         </Card>
       </div>
-    </Cadre>
+    </>
   );
 }
