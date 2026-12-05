@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, Button, Card, EtatVide, Envoyer, Input } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Input, Select, Titre } from "@/components/ui";
 import { contexte, inactif } from "@/app/materiel/commun";
 import { getContexte } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
@@ -23,17 +23,21 @@ export default async function PageEntraide({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-4xl">
-        <span className="surligne">Entraide</span> entre assos
-      </h1>
-      <p>
-        Compétences proposées et besoins des assos de l’espace. Pour emprunter du matériel, voir{" "}
-        <Link href="/materiel" className="font-semibold underline">
-          l’inventaire
-        </Link>
-        .
-      </p>
-      {erreur && <p role="alert" className="font-semibold text-terracotta">Impossible : vérifiez les champs et vos droits.</p>}
+      <Titre
+        icone="coeur"
+        sousTitre={
+          <>
+            Compétences proposées et besoins des assos de l’espace. Pour emprunter du matériel, va voir{" "}
+            <Link href="/materiel" className="font-semibold underline">
+              l’inventaire
+            </Link>
+            .
+          </>
+        }
+      >
+        Entraide entre assos
+      </Titre>
+      {erreur && <Alerte ton="erreur">Impossible : vérifie les champs et tes droits.</Alerte>}
       {data.length === 0 && <EtatVide>Aucune annonce d’entraide.</EtatVide>}
       {data.map((e) => (
         <Card key={e.id} className="flex flex-col gap-2">
@@ -54,13 +58,10 @@ export default async function PageEntraide({ searchParams }: { searchParams: Pro
       {ecrit && (
         <Card>
           <form action={publier} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 font-semibold">
-              Type
-              <select name="type" className="rounded-bouton border border-brun bg-papier px-3 py-2">
-                <option value="offre">Nous proposons</option>
-                <option value="demande">Nous cherchons</option>
-              </select>
-            </label>
+            <Select id="type" label="Type" name="type">
+              <option value="offre">Nous proposons</option>
+              <option value="demande">Nous cherchons</option>
+            </Select>
             <Input id="titre" name="titre" label="Compétence ou besoin" required maxLength={200} />
             <Input id="contact" name="contact" label="Contact" required maxLength={200} />
             <Envoyer>Publier</Envoyer>
