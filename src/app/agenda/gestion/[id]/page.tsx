@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Button, Card } from "@/components/ui";
+import { Alerte, Button, Card, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { gereEvenement, lireEvenement } from "@/app/evenements/donnees";
+import { ongletsEvenement } from "@/app/evenements/onglets";
 import { publier } from "./actions";
 
 export default async function PageGestionPublique({
@@ -22,12 +23,12 @@ export default async function PageGestionPublique({
   const lien = `/agenda/e/${evenement.id}`;
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
-      <Link href={`/evenements/${evenement.id}`} className="font-semibold text-terracotta">
-        ← Retour à l&apos;événement
-      </Link>
-      <h1 className="break-words text-3xl">Page publique</h1>
-      {(erreur || error) && <p role="alert" className="font-semibold text-terracotta">La page publique est momentanément indisponible.</p>}
+    <div className="flex max-w-2xl flex-col gap-6">
+      <div>
+        <Titre icone="calendrier" sousTitre={evenement.titre}>Page publique</Titre>
+        <Onglets label="Événement" onglets={ongletsEvenement(evenement.id, true)} actif={`/agenda/gestion/${evenement.id}`} />
+      </div>
+      {(erreur || error) && <Alerte ton="erreur">La page publique est momentanément indisponible.</Alerte>}
       <Card ombre className="flex flex-col items-start gap-3">
         <p>
           {data
@@ -43,6 +44,6 @@ export default async function PageGestionPublique({
           <Button type="submit" variant={data ? "secondaire" : "primaire"}>{data ? "Retirer la page publique" : "Rendre public"}</Button>
         </form>
       </Card>
-    </main>
+    </div>
   );
 }

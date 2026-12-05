@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card, Mascotte } from "@/components/ui";
+import { Badge, Card, Mascotte, Titre } from "@/components/ui";
 import { formaterPeriode } from "@/app/evenements/dates";
 import { lireEvenementPublic } from "../../public";
 
@@ -24,7 +24,7 @@ export default async function PagePublique({ params }: Props) {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
       {e.asso && <Badge ton="moutarde" className="self-start">{e.asso}</Badge>}
-      <h1 className="break-words text-3xl md:text-5xl">{e.titre}</h1>
+      <Titre>{e.titre}</Titre>
       <Card ombre className="flex flex-col gap-3">
         <p>
           <strong>Quand :</strong> {formaterPeriode(e.debut, e.fin)}
