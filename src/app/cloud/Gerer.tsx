@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Envoyer, Input, Modal, Select } from "@/components/ui";
+import { Button, Envoyer, Fichier, Input, Modal, Select } from "@/components/ui";
 import { SOURCES } from "@/lib/cloud/fichiers";
 import { deplacerDocument, etiqueterDocument, renommerDocument, remplacerDocument, supprimerDocument } from "./actions";
 
@@ -91,10 +91,9 @@ export function Gerer({
 
           <form action={executer(remplacerDocument)} className="flex flex-wrap items-end gap-2">
             <div className="min-w-0 flex-1">
-              <Input
+              <Fichier
                 id={`fichier-${document.id}`}
                 name="fichier"
-                type="file"
                 label="Nouvelle version"
                 accept={Object.keys(SOURCES).map((e) => `.${e}`).join(",")}
                 required

@@ -1,4 +1,4 @@
-import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Input, Titre } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Fichier, Titre } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { basculerPaiement, importer } from "./actions";
 import { contexte, inactif } from "./commun";
@@ -33,7 +33,7 @@ export default async function PageAdhesions({ searchParams }: { searchParams: Pr
       <Card>
         <form action={importer} className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1">
-            <Input id="csv" label="Importer un CSV (nom;email;cotisation;payée)" name="csv" type="file" accept=".csv,text/csv" required />
+            <Fichier id="csv" label="Importer un CSV (nom;email;cotisation;payée)" name="csv" accept=".csv,text/csv" required />
           </div>
           <Envoyer enCours="Import…">Importer</Envoyer>
         </form>

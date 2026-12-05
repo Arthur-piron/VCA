@@ -1,4 +1,4 @@
-import { Alerte, Badge, Card, Envoyer, EtatVide, Input, Select, Titre } from "@/components/ui";
+import { Alerte, Badge, Card, Envoyer, EtatVide, Fichier, Input, Select, Titre } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { contexte } from "./acces";
 import { ajouterBudget, ajouterDepense } from "./actions";
@@ -125,7 +125,7 @@ export default async function PageTresorerie({ searchParams }: { searchParams: P
                   </option>
                 ))}
               </Select>
-              <Input id="justificatif" label="Justificatif (PDF, PNG, JPG · 4 Mo)" name="justificatif" type="file" accept=".pdf,.png,.jpg,.jpeg" />
+              <Fichier id="justificatif" label="Justificatif (PDF, PNG, JPG · 4 Mo)" name="justificatif" accept=".pdf,.png,.jpg,.jpeg" />
               <Envoyer>Ajouter la dépense</Envoyer>
             </form>
           </Card>

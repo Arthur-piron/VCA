@@ -1,4 +1,4 @@
-import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Onglets, Titre } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Fichier, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { ONGLETS_CALENDRIER } from "../onglets";
@@ -65,7 +65,7 @@ export default async function PageObligations({ searchParams }: { searchParams: 
                           <input type="hidden" name="asso_id" value={asso.id} />
                           <input type="hidden" name="titre" value={l.titre} />
                           <input type="hidden" name="echeance" value={l.date} />
-                          <input type="file" name="preuve" required accept=".pdf,.png,.jpg,.jpeg" aria-label={`Preuve pour ${l.titre}`} />
+                          <Fichier name="preuve" required accept=".pdf,.png,.jpg,.jpeg" aria-label={`Preuve pour ${l.titre}`} />
                           <Envoyer enCours="Envoi…">{l.preuve ? "Remplacer" : "Joindre la preuve"}</Envoyer>
                         </form>
                       )}

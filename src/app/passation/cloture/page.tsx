@@ -1,4 +1,4 @@
-import { Alerte, Badge, Button, Card, EtatVide, Onglets, Select, Titre } from "@/components/ui";
+import { Alerte, Badge, Button, Card, Case, EtatVide, Onglets, Select, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
@@ -68,10 +68,9 @@ export default async function CloturePage({
                   <option key={m.id} value={m.id}>{libelle(m)}</option>
                 ))}
               </Select>
-              <label className="flex items-start gap-2">
-                <input type="checkbox" name="confirme" required className="mt-1" />
+              <Case name="confirme" required className="items-start">
                 Je confirme : les rôles basculent et les accès du sortant passent à l&apos;entrant.
-              </label>
+              </Case>
               <Button type="submit" className="self-start">Clôturer la passation</Button>
             </form>
           </Card>

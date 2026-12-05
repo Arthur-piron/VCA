@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Alerte, Badge, Button, Card, Onglets, Titre } from "@/components/ui";
+import { Alerte, Badge, Button, Card, Case, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { publicationManquantes, webhookAsso } from "@/lib/discord";
 import { publierSurDiscord, supprimerEvenement } from "../actions";
@@ -90,10 +90,9 @@ export default async function PageEvenement({
             Dupliquer l&apos;événement
           </Link>
           <form action={supprimerEvenement.bind(null, evenement.id)} className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" name="confirme" required />
+            <Case name="confirme" required>
               Confirmer la suppression définitive
-            </label>
+            </Case>
             <Button type="submit" variant="secondaire">Supprimer</Button>
           </form>
           {publie && <p className="text-sm">L&apos;annonce déjà publiée sur Discord n&apos;est ni modifiée ni retirée.</p>}

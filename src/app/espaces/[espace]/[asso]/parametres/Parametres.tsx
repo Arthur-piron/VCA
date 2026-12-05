@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Alerte } from "@/components/ui/Alerte";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Case } from "@/components/ui/Case";
 import { Envoyer } from "@/components/ui/Envoyer";
 import { Input } from "@/components/ui/Input";
 import { ZoneTexte } from "@/components/ui/ZoneTexte";
@@ -80,9 +81,9 @@ export function Parametres({
             Dans Discord : Paramètres du salon, Intégrations, Webhooks. Laisse vide pour garder l&apos;actuel.
           </p>
           {webhookMasque && (
-            <label className="flex items-center gap-2 text-sm font-semibold">
-              <input type="checkbox" name="retirer_webhook" /> Retirer le webhook enregistré
-            </label>
+            <Case name="retirer_webhook" className="text-sm font-semibold">
+              Retirer le webhook enregistré
+            </Case>
           )}
           <Message etat={etat} />
           <div>

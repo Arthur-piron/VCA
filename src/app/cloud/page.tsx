@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Alerte, Badge, Button, Card, EtatVide, Icone, Input, Onglets, Titre } from "@/components/ui";
+import { Alerte, Badge, Button, Card, Case, EtatVide, Icone, Input, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
@@ -185,12 +185,12 @@ export default async function CloudPage({
               <form action={creerDossier} className="flex flex-col gap-2">
                 <input type="hidden" name="asso" value={assoId} />
                 <Input id="nom" name="nom" label="Nouveau dossier" required />
-                <label className="flex gap-2 text-sm">
-                  <input type="checkbox" name="ancien" defaultChecked /> Lisible par les anciens
-                </label>
-                <label className="flex gap-2 text-sm">
-                  <input type="checkbox" name="membre" /> Lisible par les membres
-                </label>
+                <Case name="ancien" defaultChecked className="text-sm">
+                  Lisible par les anciens
+                </Case>
+                <Case name="membre" className="text-sm">
+                  Lisible par les membres
+                </Case>
                 <Button variant="secondaire">Créer</Button>
               </form>
             </Card>

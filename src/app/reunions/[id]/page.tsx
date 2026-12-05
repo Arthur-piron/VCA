@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Alerte, Button, Card, Input, Onglets, Titre } from "@/components/ui";
+import { Alerte, Button, Card, Case, Input, Onglets, Titre } from "@/components/ui";
 import { formaterPeriode } from "@/app/evenements/dates";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterPoint, retirerPoint, supprimerReunion } from "../actions";
@@ -81,10 +81,9 @@ export default async function PageReunion({
         )}
         {ecrit && (
           <form action={supprimerReunion.bind(null, id)} className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2">
-              <input type="checkbox" name="confirme" required />
+            <Case name="confirme" required>
               Confirmer la suppression définitive
-            </label>
+            </Case>
             <Button type="submit" variant="secondaire">Supprimer la réunion</Button>
           </form>
         )}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Alerte, Badge, Card, EtatVide, Envoyer, Input, Onglets, Titre, ZoneTexte } from "@/components/ui";
+import { Alerte, Badge, Card, Case, EtatVide, Envoyer, Input, Onglets, Titre, ZoneTexte } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { preparer, suivre } from "./actions";
 import { ONGLETS_REUNIONS } from "../reunions/onglets";
@@ -59,9 +59,9 @@ export default async function PageAG({ searchParams }: { searchParams: Promise<{
                 <fieldset>
                   <legend className="font-semibold">Préparation</legend>
                   {CHECKLIST.map((c) => (
-                    <label key={c} className="flex items-center gap-2">
-                      <input type="checkbox" name="faits" value={c} defaultChecked={a.faits.includes(c)} /> {c}
-                    </label>
+                    <Case key={c} name="faits" value={c} defaultChecked={a.faits.includes(c)}>
+                      {c}
+                    </Case>
                   ))}
                 </fieldset>
                 <Input id={`p-${a.id}`} label="Présents" name="presents" type="number" min={0} defaultValue={a.presents ?? ""} />

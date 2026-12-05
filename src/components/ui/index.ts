@@ -18,3 +18,5 @@ export { Avatar } from "./Avatar";
 export { Squelette, SqueletteListe } from "./Squelette";
 export { Alerte } from "./Alerte";
 export { Confirmer } from "./Confirmer";
+export { Case } from "./Case";
+export { Fichier } from "./Fichier";

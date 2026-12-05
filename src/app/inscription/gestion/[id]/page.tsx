@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { Alerte, Button, Card, EtatVide, Input, Onglets, Titre } from "@/components/ui";
+import { Alerte, Button, Card, Case, EtatVide, Input, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { gereEvenement, lireEvenement } from "../../../evenements/donnees";
@@ -41,10 +41,9 @@ export default async function PageGestion({
         <>
           <Card className="flex flex-col gap-4">
             <form action={regler.bind(null, evenement.id)} className="flex flex-col items-start gap-3">
-              <label className="flex items-center gap-2 font-semibold">
-                <input type="checkbox" name="ouvertes" defaultChecked={reglage.data?.ouvertes} />
+              <Case name="ouvertes" defaultChecked={reglage.data?.ouvertes} className="font-semibold">
                 Inscriptions ouvertes
-              </label>
+              </Case>
               <Input id="capacite" name="capacite" label="Capacité (vide = illimitée)" type="number" min={1} defaultValue={reglage.data?.capacite ?? ""} />
               <Button type="submit">Enregistrer</Button>
             </form>
