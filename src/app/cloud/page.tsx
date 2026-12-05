@@ -8,6 +8,7 @@ import { Depot } from "./Depot";
 import { Filtres } from "./Filtres";
 import { Gerer } from "./Gerer";
 import { MenuActions } from "./MenuActions";
+import { Partager } from "./Partager";
 import { creerDossier, creerDossiersParPoste, telechargerFichier } from "./actions";
 import { ongletsCloud } from "./onglets";
 import { ERREURS, POSTES } from "./postes";
@@ -294,6 +295,7 @@ export default async function CloudPage({
                               Télécharger
                             </Button>
                           </form>
+                          {bureau && <Partager assoId={assoId} documentId={doc.id} titre={doc.titre} />}
                           {bureau && (
                             <Gerer
                               assoId={assoId}
