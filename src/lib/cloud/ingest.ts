@@ -1,8 +1,9 @@
 import { embedDocuments } from "@/lib/ai";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decouper } from "./chunks";
+import { messageDoublon, trouverDoublon } from "./empreinte";
 import { masquer } from "./masking";
-import { parseDocument, type ParsedDocument } from "./parsers";
+import { ErreurFichier, parseDocument, type ParsedDocument } from "./parsers";
 
 export type EtapeIngestion = "lecture" | "indexation" | "enregistrement";
 
@@ -26,10 +27,21 @@ export async function analyserFichier(file: File, termes: string[] = []) {
   return { ...masquer(parsed.texte, termes), source: parsed.source, dateDoc: parsed.dateDoc };
 }
 
+/** Refuse un texte identique (empreinte SHA-256 du texte normalisé) à un document de l'asso. */
+async function refuserSiDoublon(assoId: string, texte: string) {
+  const { data, error } = await createAdminClient().from("documents").select("id, titre, contenu").eq("asso_id", assoId);
+  if (error) throw new ErreurIngestion("enregistrement", error);
+  const doublon = trouverDoublon(texte, data ?? []);
+  // ErreurFichier : l'action cloud l'affiche telle quelle, sans réessai possible.
+  if (doublon) throw new ErreurIngestion("lecture", new ErreurFichier(messageDoublon(doublon)));
+}
+
 /** Lecture, masquage, découpage et embeddings, puis envoi de l'original. N'écrit rien en base. */
-async function preparer(assoId: string, file: File, termes: string[]) {
+async function preparer(assoId: string, file: File, termes: string[], refuserDoublon = false) {
   const parsed = await analyserFichier(file, termes);
   const titre = masquer(file.name, termes).texte;
+  // Avant les embeddings : un doublon ne doit pas consommer de quota.
+  if (refuserDoublon) await refuserSiDoublon(assoId, parsed.texte);
   const morceaux = decouper(parsed.texte);
 
   // Tout ce qui peut échouer hors base passe avant la moindre écriture.
@@ -82,6 +94,7 @@ export async function ingestFile(
     assoId,
     file,
     termes,
+    true,
   );
 
   const { data: document, error } = await supabase
