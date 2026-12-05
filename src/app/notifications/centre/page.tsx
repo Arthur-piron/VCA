@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { Cadre } from "@/app/accueil/Cadre";
-import { Badge, Card, EtatVide } from "@/components/ui";
+import { Badge, Card, EtatVide, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { alertesPassation, dansLePreavis, joursRestants, parUrgence } from "@/lib/notifications/regles";
@@ -85,9 +84,10 @@ export default async function Notifications() {
   }
 
   return (
-    <Cadre>
-      <h1 className="mb-2 text-4xl">Notifications</h1>
-      <p className="mb-6">Ce qui demande ton attention{asso ? ` pour ${asso.nom}` : ""}, le plus pressé d&apos;abord.</p>
+    <>
+      <Titre icone="cloche" sousTitre={`Ce qui demande ton attention${asso ? ` pour ${asso.nom}` : ""}, le plus pressé d'abord.`}>
+        Notifications
+      </Titre>
       {notifications.length === 0 && <EtatVide>Rien à signaler pour le moment.</EtatVide>}
       <ul className="flex max-w-2xl flex-col gap-2">
         {parUrgence(notifications).map((n, i) => (
@@ -102,6 +102,6 @@ export default async function Notifications() {
           </li>
         ))}
       </ul>
-    </Cadre>
+    </>
   );
 }
