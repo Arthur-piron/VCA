@@ -1,6 +1,7 @@
-/** Onglets de l'assistant. Les questions sans réponse ne s'adressent qu'au bureau et aux anciens. */
-export function ongletsAssistant(role: string) {
+/** Onglets de l'assistant. Les questions sans réponse ne s'adressent qu'au bureau et aux anciens ; l'historique n'apparaît que si la base le gère. */
+export function ongletsAssistant(role: string, historique = false) {
   const onglets = [{ href: "/assistant", label: "Discuter" }];
+  if (historique) onglets.push({ href: "/assistant/historique", label: "Mes conversations" });
   if (role === "bureau" || role === "ancien") onglets.push({ href: "/assistant/questions", label: "Questions sans réponse" });
   onglets.push({ href: "/assistant/modeles", label: "Modèles" });
   return onglets;

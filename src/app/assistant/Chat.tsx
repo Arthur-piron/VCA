@@ -2,10 +2,11 @@
 
 import { sansMarkdown } from "@/lib/texte";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Badge, Button, Card, Input } from "@/components/ui";
 import type { MemorySource } from "@/lib/ai";
 import { Dictee } from "./Dictee";
+import { sauvegarderConversation, type EchangeSauve } from "./historique";
 import { Retour } from "./Retour";
 
 const SUGGESTIONS = [
@@ -17,11 +18,36 @@ const SUGGESTIONS = [
 
 type Echange = { question: string; reponse?: { answer: string; sources: MemorySource[] }; erreur?: string };
 
-export function Chat({ questionInitiale = "" }: { questionInitiale?: string }) {
-  const [echanges, setEchanges] = useState<Echange[]>([]);
+export function Chat({
+  questionInitiale = "",
+  conversation,
+  historique = false,
+}: {
+  questionInitiale?: string;
+  conversation?: { id: string; echanges: EchangeSauve[] };
+  /** Vrai si la base gère l'historique : sinon la conversation n'est pas enregistrée (comme avant). */
+  historique?: boolean;
+}) {
+  const [echanges, setEchanges] = useState<Echange[]>(conversation?.echanges ?? []);
   const [question, setQuestion] = useState(questionInitiale);
   const [attente, setAttente] = useState(false);
   const arret = useRef<AbortController | null>(null);
+  const convId = useRef<string | null>(conversation?.id ?? null);
+  const sauvable = useRef(historique);
+  const sauves = useRef(conversation?.echanges.length ?? 0);
+
+  // Enregistre la conversation dès qu'une réponse est terminée, au mieux : un échec ne gêne jamais la discussion.
+  useEffect(() => {
+    const termines = echanges.filter((x) => x.reponse?.answer).length;
+    if (!sauvable.current || attente || termines === 0 || termines === sauves.current) return;
+    sauves.current = termines;
+    void sauvegarderConversation(convId.current, echanges)
+      .then((r) => {
+        convId.current = r.id ?? convId.current;
+        if (!r.disponible) sauvable.current = false;
+      })
+      .catch(() => {});
+  }, [echanges, attente]);
 
   const maj = (fn: (e: Echange) => Echange) =>
     setEchanges((prev) => prev.map((x, i) => (i === prev.length - 1 ? fn(x) : x)));
@@ -134,7 +160,11 @@ export function Chat({ questionInitiale = "" }: { questionInitiale?: string }) {
           <Button disabled={!question.trim()}>Demander</Button>
         )}
         {echanges.length > 0 && (
-          <Button type="button" variant="secondaire" disabled={attente} onClick={() => setEchanges([])}>
+          <Button type="button" variant="secondaire" disabled={attente} onClick={() => {
+              setEchanges([]);
+              convId.current = null;
+              sauves.current = 0;
+            }}>
             Nouvelle conversation
           </Button>
         )}
