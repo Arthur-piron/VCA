@@ -45,6 +45,8 @@ export async function enregistrerBilan(id: string, saisie: Saisie): Promise<{ er
     await ingestFile(e.asso_id, new File([texte], nomDuBilan(e.titre, e.debut), { type: "text/markdown" }), {
       dossierId: dossier.id,
       userId,
+      // Un bilan régénéré à l'identique reste autorisé.
+      refuserDoublon: false,
     });
   } catch (cause) {
     console.error(cause);

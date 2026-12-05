@@ -88,13 +88,14 @@ export async function ingestFile(
     dossierId = null,
     userId = null,
     termes = [],
-  }: { dossierId?: string | null; userId?: string | null; termes?: string[] } = {},
+    refuserDoublon = true,
+  }: { dossierId?: string | null; userId?: string | null; termes?: string[]; refuserDoublon?: boolean } = {},
 ): Promise<{ documentId: string; maskedCount: number }> {
   const { supabase, storage, chemin, titre, texte, maskedCount, source, dateDoc, chunks } = await preparer(
     assoId,
     file,
     termes,
-    true,
+    refuserDoublon,
   );
 
   const { data: document, error } = await supabase
