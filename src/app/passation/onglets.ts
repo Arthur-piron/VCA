@@ -7,7 +7,6 @@ export const ONGLETS_PASSATION = [
   { href: "/anciens", label: "Anciens" },
   { href: "/mandats", label: "Mandats" },
   { href: "/passation/cloture", label: "Clôture" },
-  // À ajouter avec les pages correspondantes (pas de lien mort d'ici là) :
-  // { href: "/passation/frise", label: "Frise" },
+  { href: "/passation/frise", label: "Frise" },
   // { href: "/passation/quiz", label: "Quiz" },
 ];
