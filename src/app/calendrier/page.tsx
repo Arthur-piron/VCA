@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Badge, Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
-import { getAssoActive } from "@/lib/espaces";
+import { getAssoActive, getContexte } from "@/lib/espaces";
 import { listerEvenements, type Evenement } from "../evenements/donnees";
+import { Abonnement } from "./Abonnement";
 import { conflitsAVenir } from "./avenir";
 import { ONGLETS_CALENDRIER } from "./onglets";
 import { chargerObligations, dateFr, delai } from "./obligations/donnees";
@@ -56,6 +57,7 @@ export default async function PageCalendrier({
 }) {
   const membre = await requireMember((await getAssoActive())?.id);
   const params = await searchParams;
+  const espaceSlug = (await getContexte()).espaces.find((e) => e.id === membre.espaceId)?.slug;
   const aujourdhui = jourParis(new Date());
   const mois = /^\d{4}-(0[1-9]|1[0-2])$/.test(params.mois ?? "") ? params.mois! : aujourdhui.slice(0, 7);
   const vue: Vue = params.vue === "semaine" || params.vue === "liste" ? params.vue : "mois";
@@ -157,6 +159,8 @@ export default async function PageCalendrier({
           </Link>
         </Card>
       )}
+
+      {espaceSlug && <Abonnement espaceSlug={espaceSlug} />}
 
       {vue === "mois" && (
         <>
