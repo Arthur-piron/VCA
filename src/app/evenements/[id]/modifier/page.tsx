@@ -1,8 +1,10 @@
 import { notFound, redirect } from "next/navigation";
+import { Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { isoVersParis } from "../../dates";
 import { gereEvenement, lireEvenement } from "../../donnees";
 import { Formulaire } from "../../nouveau/Formulaire";
+import { ongletsEvenement } from "../../onglets";
 
 export default async function PageModifier({ params }: { params: Promise<{ id: string }> }) {
   await requireMember();
@@ -12,9 +14,10 @@ export default async function PageModifier({ params }: { params: Promise<{ id: s
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="text-4xl">
-        Modifier l&apos;<span className="surligne">événement</span>
-      </h1>
+      <div>
+        <Titre icone="calendrier" sousTitre={e.titre}>Modifier l&apos;événement</Titre>
+        <Onglets label="Événement" onglets={ongletsEvenement(e.id, true)} actif={`/evenements/${e.id}`} />
+      </div>
       <Formulaire
         assos={[{ id: e.asso_id, nom: e.assos?.nom ?? "Association" }]}
         initial={{

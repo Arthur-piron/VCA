@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Button, Card } from "@/components/ui";
+import { Alerte, Button, Card, ZoneTexte } from "@/components/ui";
 import { genererPosts, type Posts } from "../posts";
 
 const reseaux = [
@@ -38,14 +38,8 @@ function Post({ nom, initial, url }: { nom: string; initial: string; url: (t: st
   return (
     <Card className="flex flex-col gap-3">
       <h3 className="text-xl">{nom}</h3>
-      <textarea
-        aria-label={`Post ${nom}`}
-        value={texte}
-        onChange={(ev) => setTexte(ev.target.value)}
-        rows={8}
-        className="w-full rounded-bouton border border-brun bg-papier px-3 py-2"
-      />
-      {echec && <p className="text-sm text-terracotta">Copie impossible : sélectionnez le texte à la main.</p>}
+      <ZoneTexte aria-label={`Post ${nom}`} value={texte} onChange={(ev) => setTexte(ev.target.value)} rows={8} />
+      {echec && <Alerte ton="erreur">Copie impossible : sélectionne le texte à la main.</Alerte>}
       <div className="flex flex-wrap gap-3">
         <Button type="button" variant="secondaire" onClick={copier}>
           {copie ? "Copié !" : "Copier"}
@@ -60,7 +54,7 @@ function Post({ nom, initial, url }: { nom: string; initial: string; url: (t: st
 
 export function PostsSociaux({ evenementId }: { evenementId: string }) {
   const [posts, generer, enCours] = useActionState<Posts>(
-    () => genererPosts(evenementId).catch(() => ({ erreur: "Connexion impossible, réessayez." })),
+    () => genererPosts(evenementId).catch(() => ({ erreur: "Connexion impossible, réessaie." })),
     {},
   );
 
@@ -72,7 +66,7 @@ export function PostsSociaux({ evenementId }: { evenementId: string }) {
           {enCours ? "Rédaction en cours…" : posts.instagram ? "Régénérer" : "Générer avec l'IA"}
         </Button>
       </form>
-      {posts.erreur && <p className="font-semibold text-terracotta">{posts.erreur}</p>}
+      {posts.erreur && <Alerte ton="erreur">{posts.erreur}</Alerte>}
       {reseaux.map((r) => {
         const texte = posts[r.cle];
         return texte ? <Post key={r.cle + texte} nom={r.nom} initial={texte} url={r.url} /> : null;

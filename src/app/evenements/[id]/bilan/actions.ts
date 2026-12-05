@@ -13,7 +13,7 @@ export async function enregistrerBilan(id: string, saisie: Saisie): Promise<{ er
   const { userId } = await requireMember();
   const e = await lireEvenement(id);
   // ingestFile écrit avec la service role : le droit se vérifie ici.
-  if (!e || !(await gereEvenement(e))) return { erreur: "Vous n'avez pas le droit d'enregistrer ce bilan." };
+  if (!e || !(await gereEvenement(e))) return { erreur: "Tu n'as pas le droit d'enregistrer ce bilan." };
   if (Date.parse(e.debut) > Date.now()) return { erreur: "Le bilan s'écrit une fois l'événement commencé." };
 
   const propre = Object.fromEntries(CHAMPS.map(([cle]) => [cle, String(saisie[cle] ?? "").slice(0, 4000)])) as Saisie;
@@ -53,8 +53,8 @@ export async function enregistrerBilan(id: string, saisie: Saisie): Promise<{ er
     return {
       erreur:
         cause instanceof ErreurIngestion && cause.etape === "indexation"
-          ? "L'indexation est saturée : patientez une minute puis réessayez."
-          : "L'enregistrement a échoué, réessayez.",
+          ? "L'indexation est saturée : patiente une minute puis réessaie."
+          : "L'enregistrement a échoué, réessaie.",
     };
   }
   revalidatePath(`/evenements/${id}/bilan`);

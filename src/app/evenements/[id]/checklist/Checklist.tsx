@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Input } from "@/components/ui";
+import { Alerte, Badge, Button, Card, Input, Select } from "@/components/ui";
 import { getCurrentMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterAction, ajouterModele, basculerAction, retirerAction } from "./actions";
@@ -33,7 +33,7 @@ export async function Checklist({ evenementId, assoId, gere, echec }: Props) {
         <h2 className="text-2xl">Organisation</h2>
         {actions.data.length > 0 && <Badge ton={faits === actions.data.length ? "sauge" : "moutarde"}>{faits}/{actions.data.length}</Badge>}
       </div>
-      {echec && <p role="alert" className="font-semibold text-terracotta">La modification n’a pas été enregistrée.</p>}
+      {echec && <Alerte ton="erreur">La modification n’a pas été enregistrée.</Alerte>}
       {actions.data.length === 0 && <p>Aucune action pour le moment.</p>}
       <ul className="flex flex-col divide-y divide-brun/30">
         {actions.data.map((a) => (
@@ -73,15 +73,12 @@ export async function Checklist({ evenementId, assoId, gere, echec }: Props) {
           <div className="min-w-0 flex-1">
             <Input id="libelle" name="libelle" label="Nouvelle action" maxLength={200} required />
           </div>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            Responsable
-            <select name="responsable" className="rounded-bouton border border-brun bg-papier px-3 py-2">
-              <option value="">Personne</option>
-              {equipe.map((m) => (
-                <option key={m.id} value={m.id}>{m.nom}</option>
-              ))}
-            </select>
-          </label>
+          <Select id="responsable" name="responsable" label="Responsable">
+            <option value="">Personne</option>
+            {equipe.map((m) => (
+              <option key={m.id} value={m.id}>{m.nom}</option>
+            ))}
+          </Select>
           <Input id="echeance" name="echeance" label="Échéance" type="date" />
           <Button type="submit">Ajouter</Button>
         </form>

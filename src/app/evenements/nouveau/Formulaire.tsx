@@ -1,17 +1,15 @@
 "use client";
 
 import { useActionState } from "react";
-import { Button, Card, Input } from "@/components/ui";
+import { Alerte, Button, Card, Input, Select, ZoneTexte } from "@/components/ui";
 import { enregistrerEvenement, type EtatCreation } from "../actions";
 
 const erreurs: Record<string, string> = {
-  droits: "Vous n'avez pas le droit de gérer les événements de cette asso.",
+  droits: "Tu n'as pas le droit de gérer les événements de cette asso.",
   champs: "Le titre, le début et la fin sont obligatoires.",
   dates: "La fin doit être après le début.",
-  enregistrement: "L'enregistrement a échoué, réessayez.",
+  enregistrement: "L'enregistrement a échoué, réessaie.",
 };
-
-const champ = "w-full rounded-bouton border border-brun bg-papier px-3 py-2";
 
 export function Formulaire({
   assos,
@@ -32,31 +30,25 @@ export function Formulaire({
 
   return (
     <div className="flex flex-col gap-4">
-      {etat.erreur && <p className="font-semibold text-terracotta">{erreurs[etat.erreur]}</p>}
+      {etat.erreur && <Alerte ton="erreur">{erreurs[etat.erreur]}</Alerte>}
       <Card ombre>
         <form key={envoi} action={envoyer} className="flex flex-col gap-4">
           <input type="hidden" name="id" value={initial.id ?? ""} />
           <input type="hidden" name="source" value={initial.source ?? ""} />
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            Association
-            <select name="asso_id" defaultValue={v.asso_id} className={champ}>
-              {assos.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.nom}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select id="asso_id" name="asso_id" label="Association" defaultValue={v.asso_id}>
+            {assos.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.nom}
+              </option>
+            ))}
+          </Select>
           <Input id="titre" name="titre" defaultValue={v.titre} label="Titre" required />
           <Input id="lieu" name="lieu" defaultValue={v.lieu} label="Lieu" />
           <div className="grid gap-4 sm:grid-cols-2">
             <Input id="debut" name="debut" defaultValue={v.debut} label="Début" type="datetime-local" required />
             <Input id="fin" name="fin" defaultValue={v.fin} label="Fin" type="datetime-local" required />
           </div>
-          <label className="flex flex-col gap-1 text-sm font-semibold">
-            Description
-            <textarea name="description" defaultValue={v.description} rows={5} className={champ} />
-          </label>
+          <ZoneTexte id="description" name="description" label="Description" defaultValue={v.description} rows={5} />
           {etat.alerte && (
             <div role="alert" className="flex flex-col gap-2 rounded-carte border border-brun bg-moutarde p-4">
               <strong>Conflit détecté</strong>

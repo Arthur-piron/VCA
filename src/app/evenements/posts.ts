@@ -22,7 +22,7 @@ export async function genererPosts(id: string): Promise<Posts> {
   await requireMember();
   const e = await lireEvenement(id);
   if (!e || !(await gereEvenement(e))) {
-    return { erreur: "Vous n'avez pas le droit de générer les posts de cet événement." };
+    return { erreur: "Tu n'as pas le droit de générer les posts de cet événement." };
   }
 
   if (!process.env.GEMINI_API_KEY) {
@@ -46,6 +46,6 @@ export async function genererPosts(id: string): Promise<Posts> {
     return { instagram, linkedin };
   } catch (erreur) {
     console.error(erreur);
-    return { erreur: "La génération a échoué, réessayez." };
+    return { erreur: "La génération a échoué, réessaie." };
   }
 }

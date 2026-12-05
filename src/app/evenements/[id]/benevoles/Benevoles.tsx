@@ -1,4 +1,4 @@
-import { Badge, Button, Card, Input } from "@/components/ui";
+import { Alerte, Badge, Button, Card, Input } from "@/components/ui";
 import { getCurrentMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formaterPeriode, isoVersParis } from "../../dates";
@@ -36,9 +36,7 @@ export async function Benevoles({ evenement, gere, etat }: Props) {
     <Card className="flex flex-col gap-3">
       <h2 id="benevoles" className="text-2xl">Bénévoles</h2>
       {etat && (
-        <p role="alert" className="font-semibold text-terracotta">
-          {etat === "complet" ? "Ce créneau est complet." : "La modification n’a pas été enregistrée."}
-        </p>
+        <Alerte ton="erreur">{etat === "complet" ? "Ce créneau est complet." : "La modification n’a pas été enregistrée."}</Alerte>
       )}
       {creneaux.length === 0 && <p>Aucun créneau pour le moment.</p>}
       <ul className="flex flex-col divide-y divide-brun/30">

@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Card } from "@/components/ui";
+import { Card, Onglets, Titre } from "@/components/ui";
 import { assosGerables, gereEvenement, lireEvenement, membreActif } from "../../donnees";
 import { anneesAAjouter, dateReconduite, lirePreparation } from "../../duplication";
 import { Formulaire } from "../../nouveau/Formulaire";
+import { ongletsEvenement } from "../../onglets";
 import { getCurrentMember } from "@/lib/auth";
 
 const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
@@ -21,12 +21,10 @@ export default async function PageDupliquer({ params }: { params: Promise<{ id: 
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <Link href={`/evenements/${source.id}`} className="font-semibold text-terracotta">
-        ← Retour à l&apos;événement
-      </Link>
-      <h1 className="text-4xl">
-        Reconduire <span className="surligne">l&apos;événement</span>
-      </h1>
+      <div>
+        <Titre icone="calendrier" sousTitre={source.titre}>Reconduire l&apos;événement</Titre>
+        <Onglets label="Événement" onglets={ongletsEvenement(source.id, true)} actif={`/evenements/${source.id}`} />
+      </div>
       <Card className="flex flex-col gap-2">
         <p>
           <strong>Checklist :</strong>{" "}

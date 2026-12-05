@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Badge, Card } from "@/components/ui";
+import { Badge, Card, EtatVide, Titre } from "@/components/ui";
 import { formaterPeriode } from "./dates";
 import { listerEvenements, membreActif, peutGerer, type Evenement } from "./donnees";
 
@@ -7,7 +7,7 @@ function Liste({ titre, evenements }: { titre: string; evenements: Evenement[] }
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-2xl text-terracotta">{titre}</h2>
-      {evenements.length === 0 && <p>Aucun événement.</p>}
+      {evenements.length === 0 && <EtatVide>Aucun événement.</EtatVide>}
       {evenements.map((e) => (
         <Link key={e.id} href={`/evenements/${e.id}`}>
           <Card className="flex flex-col gap-1 hover:shadow-carte">
@@ -35,19 +35,21 @@ export default async function PageEvenements() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl">
-          <span className="surligne">Événements</span>
-        </h1>
-        {peutGerer(membre) && (
-          <Link
-            href="/evenements/nouveau"
-            className="rounded-bouton border border-brun bg-terracotta px-4 py-2 font-semibold text-papier shadow-carte"
-          >
-            Nouvel événement
-          </Link>
-        )}
-      </header>
+      <Titre
+        icone="calendrier"
+        actions={
+          peutGerer(membre) && (
+            <Link
+              href="/evenements/nouveau"
+              className="rounded-bouton border border-brun bg-terracotta px-4 py-2 font-semibold text-papier shadow-carte"
+            >
+              Nouvel événement
+            </Link>
+          )
+        }
+      >
+        Événements
+      </Titre>
       <Liste titre="À venir" evenements={aVenir} />
       {passes.length > 0 && <Liste titre="Passés" evenements={passes} />}
     </div>

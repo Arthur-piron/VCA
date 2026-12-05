@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Button, Card, Input } from "@/components/ui";
+import { Alerte, Button, Card, Input, ZoneTexte } from "@/components/ui";
 import { enregistrerBilan } from "./actions";
 import { CHAMPS, type Saisie } from "./document";
 
@@ -25,21 +25,20 @@ export function Formulaire({ evenementId }: { evenementId: string }) {
         {CHAMPS.map(([cle, libelle]) => {
           const changer = (valeur: string) => setSaisie((s) => ({ ...s, [cle]: valeur }));
           return LONGS.includes(cle) ? (
-            <label key={cle} className="flex flex-col gap-1 text-sm font-semibold">
-              {libelle}
-              <textarea
-                rows={4}
-                maxLength={4000}
-                value={saisie[cle]}
-                onChange={(ev) => changer(ev.target.value)}
-                className="w-full rounded-bouton border border-brun bg-papier px-3 py-2 font-normal"
-              />
-            </label>
+            <ZoneTexte
+              key={cle}
+              id={cle}
+              label={libelle}
+              rows={4}
+              maxLength={4000}
+              value={saisie[cle]}
+              onChange={(ev) => changer(ev.target.value)}
+            />
           ) : (
             <Input key={cle} id={cle} label={libelle} inputMode="decimal" value={saisie[cle]} onChange={(ev) => changer(ev.target.value)} />
           );
         })}
-        {erreur && <p role="alert" className="font-semibold text-terracotta">{erreur}</p>}
+        {erreur && <Alerte ton="erreur">{erreur}</Alerte>}
         <Button type="submit" disabled={enCours} className="self-start">
           {enCours ? "Ajout à la mémoire…" : "Ajouter à la mémoire"}
         </Button>

@@ -1,22 +1,23 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Button, Card } from "@/components/ui";
+import { Alerte, Badge, Button, Card, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { publicationManquantes } from "@/lib/discord";
 import { publierSurDiscord, supprimerEvenement } from "../actions";
 import { formaterPeriode } from "../dates";
 import { gereEvenement, lireEvenement } from "../donnees";
+import { ongletsEvenement } from "../onglets";
 import { PostsSociaux } from "./PostsSociaux";
 import { LiensAgenda } from "../../calendrier/ical/LiensAgenda";
 import { Checklist } from "./checklist/Checklist";
 import { Benevoles } from "./benevoles/Benevoles";
 
-const retours: Record<string, string> = {
-  ok: "Événement publié sur Discord.",
-  echec: "La publication Discord a échoué (en partie ou en totalité), réessayez.",
-  droits: "Vous n'avez pas le droit de publier cet événement.",
-  passe: "Message publié. L'événement ayant déjà commencé, il n'est pas programmé sur Discord.",
-  config: "Discord n'est pas entièrement configuré : la publication est incomplète.",
+const retours: Record<string, { ton: "succes" | "erreur" | "info"; texte: string }> = {
+  ok: { ton: "succes", texte: "Événement publié sur Discord." },
+  echec: { ton: "erreur", texte: "La publication Discord a échoué (en partie ou en totalité), réessaie." },
+  droits: { ton: "erreur", texte: "Tu n'as pas le droit de publier cet événement." },
+  passe: { ton: "info", texte: "Message publié. L'événement ayant déjà commencé, il n'est pas programmé sur Discord." },
+  config: { ton: "info", texte: "Discord n'est pas entièrement configuré : la publication est incomplète." },
 };
 
 export default async function PageEvenement({
@@ -35,13 +36,12 @@ export default async function PageEvenement({
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <Link href="/evenements" className="font-semibold text-terracotta">
-        ← Tous les événements
-      </Link>
-      <header className="flex flex-col items-start gap-2">
-        {evenement.assos && <Badge ton="moutarde">{evenement.assos.nom}</Badge>}
-        <h1 className="max-w-full break-words text-3xl md:text-4xl">{evenement.titre}</h1>
-      </header>
+      <div>
+        <Titre icone="calendrier" sousTitre={evenement.assos && <Badge ton="moutarde">{evenement.assos.nom}</Badge>}>
+          {evenement.titre}
+        </Titre>
+        <Onglets label="Événement" onglets={ongletsEvenement(evenement.id, gere)} actif={`/evenements/${evenement.id}`} />
+      </div>
       <Card ombre className="flex flex-col gap-3">
         <p>
           <strong>Quand :</strong> {formaterPeriode(evenement.debut, evenement.fin)}
@@ -57,14 +57,9 @@ export default async function PageEvenement({
       <Link href={`/evenements/affiche/${evenement.id}`} className="font-semibold text-terracotta underline">
         Affiche de l&apos;événement
       </Link>
-      {Date.parse(evenement.debut) <= Date.now() && (
-        <Link href={`/evenements/${evenement.id}/bilan`} className="font-semibold text-terracotta underline">
-          Bilan de l’événement
-        </Link>
-      )}
       <Checklist evenementId={evenement.id} assoId={evenement.asso_id} gere={gere} echec={checklist === "echec"} />
       <Benevoles evenement={evenement} gere={gere} etat={benevoles} />
-      {discord && <p className="font-semibold text-terracotta">{retours[discord]}</p>}
+      {discord && retours[discord] && <Alerte ton={retours[discord].ton}>{retours[discord].texte}</Alerte>}
       {publie && <Badge ton="sauge" className="self-start">Publié sur Discord</Badge>}
       {gere && !publie && publicationManquantes().length > 0 && (
         <p className="text-sm">Configuration manquante : {publicationManquantes().join(", ")}</p>
@@ -76,19 +71,13 @@ export default async function PageEvenement({
       )}
       {gere && <PostsSociaux evenementId={evenement.id} />}
       {erreur === "copie" && (
-        <p className="font-semibold text-terracotta">Événement créé, mais la checklist ou le budget n&apos;ont pas pu être entièrement repris.</p>
+        <Alerte ton="erreur">Événement créé, mais la checklist ou le budget n&apos;ont pas pu être entièrement repris.</Alerte>
       )}
       {erreur === "suppression" && (
-        <p className="font-semibold text-terracotta">Suppression impossible : cochez la confirmation et vérifiez vos droits.</p>
+        <Alerte ton="erreur">Suppression impossible : coche la confirmation et vérifie tes droits.</Alerte>
       )}
       {gere && (
         <Card className="flex flex-col items-start gap-3">
-          <Link href={`/agenda/gestion/${evenement.id}`} className="font-semibold text-terracotta underline">
-            Page publique à partager
-          </Link>
-          <Link href={`/inscription/gestion/${evenement.id}`} className="font-semibold text-terracotta underline">
-            Inscriptions et participants
-          </Link>
           <Link href={`/evenements/${evenement.id}/modifier`} className="font-semibold text-terracotta underline">
             Modifier l&apos;événement
           </Link>

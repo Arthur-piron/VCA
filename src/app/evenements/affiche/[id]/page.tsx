@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
-import { lireEvenement } from "../../donnees";
+import { gereEvenement, lireEvenement } from "../../donnees";
+import { ongletsEvenement } from "../../onglets";
 import { TONS, type Ton } from "../rendu";
 
 export default async function PageAffiche({
@@ -20,12 +22,10 @@ export default async function PageAffiche({
 
   return (
     <div className="flex max-w-md flex-col gap-4">
-      <Link href={`/evenements/${evenement.id}`} className="font-semibold text-terracotta">
-        ← Retour à l&apos;événement
-      </Link>
-      <h1 className="text-3xl md:text-4xl">
-        <span className="surligne">Affiche</span>
-      </h1>
+      <div>
+        <Titre icone="calendrier" sousTitre={evenement.titre}>Affiche</Titre>
+        <Onglets label="Événement" onglets={ongletsEvenement(evenement.id, await gereEvenement(evenement))} actif={`/evenements/${evenement.id}`} />
+      </div>
       <nav aria-label="Couleur de l'affiche" className="flex gap-4">
         {Object.entries(TONS).map(([cle, libelle]) => (
           <Link

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Card } from "@/components/ui";
+import { Card, EtatVide, Onglets, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { masquer } from "@/lib/cloud/masking";
 import { createClient } from "@/lib/supabase/server";
 import { gereEvenement, lireEvenement } from "../../donnees";
 import { nomDuBilan } from "./document";
+import { ongletsEvenement } from "../../onglets";
 import { Formulaire } from "./Formulaire";
 
 export default async function PageBilan({ params }: { params: Promise<{ id: string }> }) {
@@ -24,10 +25,10 @@ export default async function PageBilan({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="flex max-w-2xl flex-col gap-5">
-      <Link href={`/evenements/${e.id}`} className="font-semibold text-terracotta">← {e.titre}</Link>
-      <h1 className="text-4xl">
-        <span className="surligne">Bilan</span>
-      </h1>
+      <div>
+        <Titre icone="calendrier" sousTitre={e.titre}>Bilan</Titre>
+        <Onglets label="Événement" onglets={ongletsEvenement(e.id, gere)} actif={`/evenements/${e.id}/bilan`} />
+      </div>
       {existant ? (
         <>
           <Card className="whitespace-pre-wrap break-words">{existant.contenu}</Card>
@@ -37,9 +38,9 @@ export default async function PageBilan({ params }: { params: Promise<{ id: stri
           </p>
         </>
       ) : !gere ? (
-        <p>Aucun bilan consultable pour cet événement.</p>
+        <EtatVide>Aucun bilan consultable pour cet événement.</EtatVide>
       ) : Date.parse(e.debut) > Date.now() ? (
-        <p>Le bilan s’écrit une fois l’événement commencé.</p>
+        <EtatVide>Le bilan s’écrit une fois l’événement commencé.</EtatVide>
       ) : (
         <>
           <p>Chiffres et leçons rejoignent la mémoire : l’assistant pourra les citer au prochain bureau. Les données sensibles sont masquées.</p>
