@@ -14,3 +14,5 @@ export { Onglets } from "./Onglets";
 export { Progression } from "./Progression";
 export { Avatar } from "./Avatar";
 export { Squelette, SqueletteListe } from "./Squelette";
+export { Alerte } from "./Alerte";
+export { Confirmer } from "./Confirmer";
