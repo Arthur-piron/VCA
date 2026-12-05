@@ -1,4 +1,4 @@
-import { Badge, Card, Envoyer, Input } from "@/components/ui";
+import { Alerte, Badge, EtatVide, Card, Envoyer, Input, Titre } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterContrat, renouveler } from "./actions";
 import { aujourdhui, contexte, dateFr, inactif } from "./commun";
@@ -18,11 +18,11 @@ export default async function PageContrats({ searchParams }: { searchParams: Pro
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-4xl">
-        <span className="surligne">Assurances et contrats</span> — {asso.nom}
-      </h1>
-      {erreur && <p role="alert" className="font-semibold text-terracotta">Enregistrement impossible : vérifiez les champs et vos droits.</p>}
-      {data.length === 0 && <Card>Aucun contrat enregistré.</Card>}
+      <Titre icone="tampon" sousTitre={asso.nom}>
+        Assurances et contrats
+      </Titre>
+      {erreur && <Alerte ton="erreur">Enregistrement impossible : vérifie les champs et tes droits.</Alerte>}
+      {data.length === 0 && <EtatVide>Aucun contrat enregistré.</EtatVide>}
       {data.map((c) => {
         const alerte = new Date(Date.parse(c.echeance) - c.preavis_jours * 86_400_000).toISOString().slice(0, 10);
         const etat = c.echeance < jour ? "Expiré" : alerte <= jour ? "À renouveler" : "En cours";
