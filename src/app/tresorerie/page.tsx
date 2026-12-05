@@ -1,4 +1,4 @@
-import { Badge, Card, Envoyer, EtatVide, Input } from "@/components/ui";
+import { Alerte, Badge, Card, Envoyer, EtatVide, Input, Select, Titre } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { contexte } from "./acces";
 import { ajouterBudget, ajouterDepense } from "./actions";
@@ -7,12 +7,10 @@ import { Graphique } from "./Graphique";
 import { euros, somme } from "./montants";
 
 const ERREURS: Record<string, string> = {
-  champs: "Enregistrement impossible : vérifiez le libellé et le montant.",
+  champs: "Enregistrement impossible : vérifie le libellé et le montant.",
   fichier: "Justificatif refusé : PDF, PNG ou JPG de 4 Mo maximum.",
-  droits: "Vous n'avez pas les droits pour cette action.",
+  droits: "Tu n'as pas les droits pour cette action.",
 };
-
-const CHAMP = "w-full rounded-bouton border border-brun bg-papier px-3 py-2 focus:outline-2 focus:outline-moutarde";
 
 export default async function PageTresorerie({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
   const { erreur } = await searchParams;
@@ -55,14 +53,10 @@ export default async function PageTresorerie({ searchParams }: { searchParams: P
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-4xl">
-        <span className="surligne">Trésorerie</span> — {asso.nom}
-      </h1>
-      {erreur && ERREURS[erreur] && (
-        <p role="alert" className="font-semibold text-terracotta">
-          {ERREURS[erreur]}
-        </p>
-      )}
+      <Titre icone="euro" sousTitre={asso.nom}>
+        Trésorerie
+      </Titre>
+      {erreur && ERREURS[erreur] && <Alerte ton="erreur">{ERREURS[erreur]}</Alerte>}
 
       <Card ombre className="grid gap-3 sm:grid-cols-3">
         <p>
@@ -123,17 +117,14 @@ export default async function PageTresorerie({ searchParams }: { searchParams: P
               <Input id="libelle" label="Libellé" name="libelle" required maxLength={200} />
               <Input id="montant-depense" label="Montant (€)" name="montant" required inputMode="decimal" />
               <Input id="date" label="Date" name="date" type="date" />
-              <label className="flex flex-col gap-1 text-sm font-semibold">
-                Budget
-                <select name="budget" className={CHAMP}>
-                  <option value="">Hors budget</option>
-                  {budgets.data!.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.titre}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select id="budget" label="Budget" name="budget">
+                <option value="">Hors budget</option>
+                {budgets.data!.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.titre}
+                  </option>
+                ))}
+              </Select>
               <Input id="justificatif" label="Justificatif (PDF, PNG, JPG · 4 Mo)" name="justificatif" type="file" accept=".pdf,.png,.jpg,.jpeg" />
               <Envoyer>Ajouter la dépense</Envoyer>
             </form>
@@ -143,17 +134,14 @@ export default async function PageTresorerie({ searchParams }: { searchParams: P
               <h2 className="text-2xl">Créer un budget</h2>
               <Input id="titre" label="Nom" name="titre" required maxLength={200} />
               <Input id="montant-budget" label="Montant prévu (€)" name="montant" required inputMode="decimal" />
-              <label className="flex flex-col gap-1 text-sm font-semibold">
-                Événement lié (facultatif)
-                <select name="evenement" className={CHAMP}>
-                  <option value="">Aucun</option>
-                  {evenements.data!.map((e) => (
-                    <option key={e.id} value={e.id}>
-                      {e.titre}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Select id="evenement" label="Événement lié (facultatif)" name="evenement">
+                <option value="">Aucun</option>
+                {evenements.data!.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.titre}
+                  </option>
+                ))}
+              </Select>
               <Envoyer>Créer le budget</Envoyer>
             </form>
           </Card>
