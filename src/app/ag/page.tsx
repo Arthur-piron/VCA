@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Alerte, Badge, Card, EtatVide, Envoyer, Input, Onglets, Titre, ZoneTexte } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { preparer, suivre } from "./actions";
@@ -34,6 +35,13 @@ export default async function PageAG({ searchParams }: { searchParams: Promise<{
     <>
       {entete}
       <div className="flex max-w-3xl flex-col gap-4">
+        {ecrit && (
+          <p>
+            <Link href="/ag/rapport" className="font-semibold text-terracotta underline">
+              Rédiger le rapport moral avec l&apos;IA
+            </Link>
+          </p>
+        )}
         {erreur && <Alerte ton="erreur">Enregistrement impossible : vérifie les champs et tes droits.</Alerte>}
         {data.length === 0 && <EtatVide>Aucune assemblée préparée.</EtatVide>}
         {(data as Assemblee[]).map((a) => (
