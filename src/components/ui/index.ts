@@ -20,3 +20,4 @@ export { Alerte } from "./Alerte";
 export { Confirmer } from "./Confirmer";
 export { Case } from "./Case";
 export { Fichier } from "./Fichier";
+export { ExportCsv } from "./ExportCsv";

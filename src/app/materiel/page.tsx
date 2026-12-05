@@ -1,4 +1,4 @@
-import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Input, Select, Titre } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Envoyer, ExportCsv, Input, Select, Titre } from "@/components/ui";
 import { getContexte } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterMateriel, preter, rendre } from "./actions";
@@ -28,6 +28,7 @@ export default async function PageMateriel({ searchParams }: { searchParams: Pro
         Matériel de l’espace
       </Titre>
       {erreur && <Alerte ton="erreur">Impossible : vérifie le stock disponible, les champs et tes droits.</Alerte>}
+      {ecrit && <ExportCsv type="materiel" />}
       {inventaire.data.length === 0 && <EtatVide>Aucun matériel déclaré.</EtatVide>}
       {inventaire.data.map((m) => {
         const sorties = prets.filter((p) => p.materiel_id === m.id);

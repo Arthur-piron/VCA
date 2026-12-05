@@ -1,4 +1,4 @@
-import { Alerte, Badge, Card, Envoyer, EtatVide, Fichier, Input, Select, Titre } from "@/components/ui";
+import { Alerte, Badge, Card, Envoyer, EtatVide, ExportCsv, Fichier, Input, Select, Titre } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { contexte } from "./acces";
 import { ajouterBudget, ajouterDepense } from "./actions";
@@ -78,9 +78,7 @@ export default async function PageTresorerie({ searchParams }: { searchParams: P
 
       {comparaison.length > 0 && (
         <>
-          <a href="/tresorerie/export" download className="self-start font-semibold underline">
-            Exporter le bilan (CSV)
-          </a>
+          <ExportCsv type="tresorerie" />
           <Graphique lignes={comparaison} />
         </>
       )}

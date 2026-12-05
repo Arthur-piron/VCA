@@ -1,4 +1,4 @@
-import { Alerte, Badge, EtatVide, Card, Envoyer, Input, Titre } from "@/components/ui";
+import { Alerte, Badge, EtatVide, Card, Envoyer, ExportCsv, Input, Titre } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterContrat, renouveler } from "./actions";
 import { aujourdhui, contexte, dateFr, inactif } from "./commun";
@@ -22,6 +22,7 @@ export default async function PageContrats({ searchParams }: { searchParams: Pro
         Assurances et contrats
       </Titre>
       {erreur && <Alerte ton="erreur">Enregistrement impossible : vérifie les champs et tes droits.</Alerte>}
+      <ExportCsv type="contrats" />
       {data.length === 0 && <EtatVide>Aucun contrat enregistré.</EtatVide>}
       {data.map((c) => {
         const alerte = new Date(Date.parse(c.echeance) - c.preavis_jours * 86_400_000).toISOString().slice(0, 10);

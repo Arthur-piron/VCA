@@ -1,4 +1,4 @@
-import { Alerte, Badge, Button, Card, EtatVide, Envoyer, Fichier, Titre } from "@/components/ui";
+import { Alerte, Badge, Button, Card, EtatVide, Envoyer, ExportCsv, Fichier, Titre } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { basculerPaiement, importer } from "./actions";
 import { contexte, inactif } from "./commun";
@@ -30,6 +30,7 @@ export default async function PageAdhesions({ searchParams }: { searchParams: Pr
       <p>
         {data.length} adhérent(s) · {data.filter((a) => a.payee).length} à jour · {encaisse.toFixed(2)} € déclarés payés
       </p>
+      <ExportCsv type="adhesions" />
       <Card>
         <form action={importer} className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1">
