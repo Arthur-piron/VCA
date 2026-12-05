@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Badge, Card, Envoyer, Icone, Titre } from "@/components/ui";
+import { Alerte, Badge, Card, EtatVide, Envoyer, Icone, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { CATEGORIES, type Categorie, MODULES } from "@/lib/modules";
@@ -10,7 +10,7 @@ import { installer, retirer } from "./actions";
 const ERREURS: Record<string, string> = {
   droits: "Seul le bureau peut installer ou retirer un module.",
   inconnu: "Module inconnu.",
-  enregistrement: "L’enregistrement a échoué, réessayez.",
+  enregistrement: "L’enregistrement a échoué, réessaie.",
 };
 
 export default async function Store({ searchParams }: { searchParams: Promise<{ erreur?: string }> }) {
@@ -19,7 +19,7 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
   if (!asso) redirect("/espaces");
   const { role } = await requireMember(asso.id);
   const installes = await modulesInstalles(asso.id);
-  if (installes === null) return <Card>Le store n’est pas encore activé.</Card>;
+  if (installes === null) return <EtatVide>Le store n’est pas encore activé.</EtatVide>;
 
   const gere = role === "bureau" || role === "admin_espace";
   const optionnels = MODULES.filter((m) => m.categorie !== "socle");
@@ -27,14 +27,10 @@ export default async function Store({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <div className="flex flex-col gap-6">
-      <Titre icone="plus" sousTitre={`Composez l’outil de ${asso.nom} : ${actifs} module(s) installé(s) sur ${optionnels.length}.`}>
+      <Titre icone="reglage" sousTitre={`Compose l’outil de ${asso.nom} : ${actifs} module(s) installé(s) sur ${optionnels.length}.`}>
         Modules
       </Titre>
-      {erreur && ERREURS[erreur] && (
-        <p role="alert" className="font-semibold text-terracotta">
-          {ERREURS[erreur]}
-        </p>
-      )}
+      {erreur && ERREURS[erreur] && <Alerte ton="erreur">{ERREURS[erreur]}</Alerte>}
       <p className="text-sm">
         Retirer un module le masque sans supprimer ses données. Le socle (
         {MODULES.filter((m) => m.categorie === "socle")
