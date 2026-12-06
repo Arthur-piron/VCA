@@ -57,6 +57,7 @@ export const MODULES: Module[] = [
   // Gestion
   { id: "tresorerie", nom: "Trésorerie", description: "Budgets, dépenses, justificatifs et bilan.", icone: "euro", categorie: "gestion", routes: ["/tresorerie"], roles: ["bureau", "ancien"] },
   { id: "adhesions", nom: "Adhésions", description: "Adhérents et cotisations.", icone: "carte", categorie: "gestion", routes: ["/adhesions"] },
+  { id: "modeles", nom: "Modèles", description: "Convocations, PV, attestations : documents types à remplir.", icone: "livre", categorie: "gestion", routes: ["/modeles"], roles: ["admin_espace", "bureau"] },
   { id: "contrats", nom: "Contrats", description: "Contrats et leurs échéances.", icone: "tampon", categorie: "gestion", routes: ["/contrats"] },
 
   { id: "impact", nom: "Impact", description: "Chiffres d’impact sur 12 mois et résumé pour les subventions.", icone: "coeur", categorie: "gestion", routes: ["/impact"], roles: ["admin_espace", "bureau"] },
