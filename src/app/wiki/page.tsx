@@ -29,7 +29,14 @@ export default async function Wiki({ searchParams }: { searchParams: Promise<{ e
       <Titre
         icone="livre"
         sousTitre="Procédures, contacts, partenaires et décisions de l'asso, avec leurs sources."
-        actions={membre.role === "bureau" ? <GenererWiki /> : undefined}
+        actions={
+          membre.role === "bureau" || membre.role === "ancien" ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/wiki/nouvelle" className="font-semibold underline">Nouvelle fiche</Link>
+              {membre.role === "bureau" && <GenererWiki />}
+            </div>
+          ) : undefined
+        }
       >
         Wiki
       </Titre>

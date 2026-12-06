@@ -54,3 +54,25 @@ export async function restaurerVersion(versionId: string) {
   revalidatePath("/wiki");
   redirect(`/wiki/${v.fiche_id}`);
 }
+
+const CATEGORIES_VALIDES = ["procedure", "contact", "partenaire", "decision"];
+
+/** Crée une fiche rédigée à la main (bureau et anciens). */
+export async function creerFiche(formData: FormData) {
+  const membre = await requireMember((await getAssoActive())?.id);
+  if (!PEUT_ECRIRE.includes(membre.role) || !membre.assoId) redirect("/wiki");
+  const titre = String(formData.get("titre") ?? "").trim().slice(0, 200);
+  const contenu = String(formData.get("contenu") ?? "");
+  const categorie = String(formData.get("categorie") ?? "");
+  if (!titre || !CATEGORIES_VALIDES.includes(categorie)) redirect("/wiki/nouvelle");
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("wiki_fiches")
+    .insert({ asso_id: membre.assoId, categorie, titre, contenu, genere_par_ia: false, updated_by: membre.userId })
+    .select("id")
+    .single();
+  if (error || !data) redirect("/wiki/nouvelle?erreur=1");
+  revalidatePath("/wiki");
+  redirect(`/wiki/${data.id}`);
+}
