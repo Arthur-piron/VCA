@@ -7,7 +7,7 @@ import { chercher } from "../donnees";
 export async function GET(request: Request) {
   const q = nettoyer(new URL(request.url).searchParams.get("q") ?? "");
   const asso = await getAssoActive();
-  await requireMember(asso?.id);
-  const sections = asso && q.length >= 2 ? await chercher(asso, q) : [];
+  const membre = await requireMember(asso?.id);
+  const sections = asso && q.length >= 2 ? await chercher(asso, q, membre) : [];
   return Response.json(sections, { headers: { "Cache-Control": "no-store" } });
 }

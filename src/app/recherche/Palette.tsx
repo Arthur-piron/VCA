@@ -24,7 +24,8 @@ const PAGES: Entree[] = MODULES.filter((m) => m.id !== "recherche").map((m) => (
   icone: m.icone,
 }));
 
-const ICONES: Record<string, NomIcone> = { Documents: "document", Wiki: "livre", Membres: "personnes" };
+const ICONES: Record<string, NomIcone> = {
+  "Événements de l'espace": "calendrier", Documents: "document", Wiki: "livre", Membres: "personnes", Obligations: "tampon", Aide: "cloche" };
 
 /** Lanceur plein écran : Ctrl+K (ou ⌘K), le bouton de l'en-tête (événement `palette:ouvrir`) ou un lien /recherche. */
 export function Palette() {

@@ -8,13 +8,13 @@ import { chercher } from "./donnees";
 export default async function Recherche({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const q = nettoyer((await searchParams).q ?? "");
   const asso = await getAssoActive();
-  await requireMember(asso?.id);
+  const membre = await requireMember(asso?.id);
 
-  const sections = asso && q.length >= 2 ? await chercher(asso, q) : [];
+  const sections = asso && q.length >= 2 ? await chercher(asso, q, membre) : [];
 
   return (
     <>
-      <Titre icone="recherche" sousTitre={`Documents, wiki, événements et membres${asso ? ` de ${asso.nom}` : ""}. Raccourci : Ctrl+K.`}>
+      <Titre icone="recherche" sousTitre={`Documents, wiki, événements, membres, obligations et aide${asso ? ` de ${asso.nom}` : ""}. Raccourci : Ctrl+K.`}>
         Recherche
       </Titre>
       <form action="/recherche" className="mb-6 flex max-w-xl items-end gap-2">
