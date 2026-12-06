@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   applicationName: "AssoHUB",
   openGraph: { title: "AssoHUB", description: DESCRIPTION, siteName: "AssoHUB", locale: "fr_FR", type: "website" },
   twitter: { card: "summary_large_image", title: "AssoHUB", description: DESCRIPTION },
+  appleWebApp: { capable: true, title: "Passation", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#a84826" };
