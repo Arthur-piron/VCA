@@ -24,7 +24,7 @@ const RUBRIQUES: Record<Categorie, { barre: string; resume: string }> = {
 
 /** Le parcours d'une asso : une vraie suite d'étapes, chacune appuyée sur des modules. */
 const ETAPES = [
-  { barre: "border-terracotta", verbe: "Découvrir", texte: "Importe vos documents. Les données sensibles sont masquées, puis chaque fichier est classé par poste.", modules: ["cloud", "wiki"] },
+  { barre: "border-terracotta", verbe: "Découvrir", texte: "Importe tes documents. Les données sensibles sont masquées, puis chaque fichier est classé par poste.", modules: ["cloud", "wiki"] },
   { barre: "border-moutarde", verbe: "Comprendre", texte: "Pose une question en français : la réponse arrive avec le document d'où elle vient.", modules: ["assistant", "recherche"] },
   { barre: "border-sauge", verbe: "Agir", texte: "Prépare l'événement, suis le budget, répartis les tâches. Les conflits de salle sont signalés avant l'envoi.", modules: ["evenements", "tresorerie", "taches"] },
   { barre: "border-brun", verbe: "Transmettre", texte: "Chaque poste a sa fiche, ses accès et ses contacts. Le nouveau bureau reprend poste par poste.", modules: ["passation", "journal"] },

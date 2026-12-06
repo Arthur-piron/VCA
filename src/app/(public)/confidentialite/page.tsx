@@ -23,9 +23,9 @@ const sections = [
   {
     titre: "Usage de l'IA",
     points: [
-      "L'assistant répond uniquement à partir des documents et fiches de votre asso, en citant ses sources. Il peut se tromper : vérifiez les sources.",
+      "L'assistant répond uniquement à partir des documents et fiches de ton asso, en citant ses sources. Il peut se tromper : vérifie les sources.",
       "Les extraits envoyés au modèle d'IA et à l'outil de recherche sémantique (Google Gemini) sont déjà masqués. Les originaux ne lui sont jamais transmis.",
-      "Vos contenus ne servent pas à entraîner un modèle de notre part.",
+      "Tes contenus ne servent pas à entraîner un modèle de notre part.",
     ],
   },
   {
@@ -36,9 +36,9 @@ const sections = [
     ],
   },
   {
-    titre: "Vos droits",
+    titre: "Tes droits",
     points: [
-      "Accès, rectification et suppression de vos données : demandez-le au bureau de votre asso, ou depuis votre compte pour votre nom et votre mot de passe.",
+      "Accès, rectification et suppression de tes données : demande-le au bureau de ton asso, ou depuis ton compte pour ton nom et ton mot de passe.",
       "Nous ne vendons aucune donnée et n'utilisons aucun traceur publicitaire.",
     ],
   },
@@ -53,7 +53,7 @@ export default function Confidentialite() {
       <h1 className="text-4xl">
         <span className="surligne">Confidentialité et sécurité</span>
       </h1>
-      <p>Passation conserve la mémoire de votre asso : voici comment elle est protégée.</p>
+      <p>Passation conserve la mémoire de ton asso : voici comment elle est protégée.</p>
       {sections.map((s) => (
         <Card key={s.titre}>
           <h2 className="mb-2 text-2xl">{s.titre}</h2>
