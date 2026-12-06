@@ -197,7 +197,7 @@ export function Palette() {
             {cherche
               ? "Recherche…"
               : reponse.erreur && q.length >= 2
-                ? "Recherche indisponible, réessayez."
+                ? "Recherche indisponible, réessaie."
                 : `${entrees.length} proposition(s)`}
           </span>
           <span>↑↓ choisir · Entrée ouvrir · Ctrl+K fermer</span>

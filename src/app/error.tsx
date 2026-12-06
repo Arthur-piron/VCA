@@ -10,7 +10,7 @@ export default function Erreur({ error, reset }: { error: Error & { digest?: str
       <h1 className="text-4xl">
         Une erreur est <span className="surligne">survenue</span>
       </h1>
-      <p>La page n&apos;a pas pu s&apos;afficher. Réessayez dans un instant.</p>
+      <p>La page n&apos;a pas pu s&apos;afficher. Réessaie dans un instant.</p>
       {error.digest && (
         <p className="text-sm">
           Référence à transmettre : <code className="font-semibold select-all">{error.digest}</code>
