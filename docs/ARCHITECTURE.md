@@ -42,6 +42,7 @@
 
 ## Crons Vercel
 
+- `/api/discord` : commandes du bot, lecture seule, asso trouvée par `assos.discord_guild_id` : `/prochains` (3 événements), `/obligations` (retard ou sous 30 j), `/question` (assistant sourcé, quota respecté, réponse ≤ 1900 car.), `/evenements`, `/echeances`. Enregistrement : `enregistrerCommande` (bot.ts).
 - `/api/discord/rappels` : tous les jours à 08:00 (rappels J-7 et J-1 vers Discord).
 - `/api/recap` : chaque lundi à 08:00 (récapitulatif).
 - Configurés dans `vercel.json`.

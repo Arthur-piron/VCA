@@ -1,5 +1,5 @@
 import { createPublicKey, verify } from "node:crypto";
-import { askMemory } from "@/lib/ai";
+import { askMemory, MESSAGE_QUOTA, QuotaError } from "@/lib/ai";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /** Bot Discord (serveur uniquement) : commande /question qui répond depuis la mémoire de l'asso. */
@@ -74,6 +74,8 @@ export async function enregistrerCommande() {
         description: "Pose une question à la mémoire de l'asso",
         options: [{ type: 3, name: "texte", description: "Ta question", required: true }],
       },
+      { name: "prochains", description: "Les 3 prochains événements de l'asso" },
+      { name: "obligations", description: "Obligations en retard ou à moins de 30 jours" },
       { name: "evenements", description: "Les prochains événements de l'asso" },
       { name: "echeances", description: "Les prochaines échéances administratives de l'asso" },
     ]),
