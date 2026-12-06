@@ -7,7 +7,7 @@ import "./globals.css";
 
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald" });
 
-const DESCRIPTION = "La mémoire de votre asso, transmise d'un bureau à l'autre.";
+const DESCRIPTION = "La mémoire de ton asso, transmise d'un bureau à l'autre.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
