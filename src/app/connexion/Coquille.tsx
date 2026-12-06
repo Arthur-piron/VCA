@@ -4,7 +4,7 @@ import { Mascotte } from "@/components/ui";
 const PUCES = [
   { barre: "border-terracotta", texte: "Fiches de poste, décisions et contacts restent dans l'asso." },
   { barre: "border-moutarde", texte: "Ton successeur retrouve le contexte dès son premier jour." },
-  { barre: "border-sauge", texte: "L'assistant répond d'après vos documents, avec ses sources." },
+  { barre: "border-sauge", texte: "L'assistant répond d'après tes documents, avec ses sources." },
 ] as const;
 
 /** Cadre commun des pages d'entrée : panneau de marque à gauche, contenu à droite (connexion, oubli, invitation). */
