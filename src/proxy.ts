@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { attente, categorie } from "@/lib/debit";
 
 const PUBLIC = ["/connexion", "/connexion/oubli", "/connexion/confirmer", "/invitation", "/opengraph-image", "/confidentialite", "/fonctionnalites"];
-const PUBLIC_PREFIXES = ["/inscription/e/", "/agenda/e/", "/partage/", "/api/public/"];
+const PUBLIC_PREFIXES = ["/inscription/e/", "/agenda/e/", "/partage/", "/asso/", "/api/public/"];
 
 /** Rafraîchit la session Supabase et protège les pages privées. */
 export async function proxy(request: NextRequest) {
