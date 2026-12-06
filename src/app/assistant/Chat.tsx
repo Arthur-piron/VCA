@@ -9,7 +9,7 @@ import { Dictee } from "./Dictee";
 import { sauvegarderConversation, type EchangeSauve } from "./historique";
 import { Retour } from "./Retour";
 
-const SUGGESTIONS = [
+const SUGGESTIONS_PAR_DEFAUT = [
   "Quel budget a été validé pour le gala ?",
   "Qui est le traiteur et à quel tarif ?",
   "Comment faire une demande de remboursement ?",
@@ -22,11 +22,13 @@ export function Chat({
   questionInitiale = "",
   conversation,
   historique = false,
+  suggestions = SUGGESTIONS_PAR_DEFAUT,
 }: {
   questionInitiale?: string;
   conversation?: { id: string; echanges: EchangeSauve[] };
   /** Vrai si la base gère l'historique : sinon la conversation n'est pas enregistrée (comme avant). */
   historique?: boolean;
+  suggestions?: string[];
 }) {
   const [echanges, setEchanges] = useState<Echange[]>(conversation?.echanges ?? []);
   const [question, setQuestion] = useState(questionInitiale);
@@ -100,7 +102,7 @@ export function Chat({
         <Card>
           <p className="mb-3 font-semibold">Essaie par exemple :</p>
           <div className="flex flex-wrap gap-2">
-            {SUGGESTIONS.map((s) => (
+            {suggestions.map((s) => (
               <Button key={s} type="button" variant="secondaire" disabled={attente} onClick={() => envoyer(null, s)}>
                 {s}
               </Button>

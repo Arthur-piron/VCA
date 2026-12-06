@@ -1,4 +1,6 @@
 import { Onglets, Titre } from "@/components/ui";
+import { chargerContexte } from "@/lib/assistant/contexte";
+import { suggestions } from "@/lib/assistant/suggestions";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
 import { createClient } from "@/lib/supabase/server";
@@ -24,6 +26,7 @@ export default async function Assistant({ searchParams }: { searchParams: Promis
       .maybeSingle();
     if (data) conversation = { id: data.id, echanges: data.echanges as EchangeSauve[] };
   }
+  const questions = suggestions(await chargerContexte(membre));
   return (
     <>
       <Titre icone="message" sousTitre="Pose une question : la réponse cite les documents de l'asso.">
@@ -35,6 +38,7 @@ export default async function Assistant({ searchParams }: { searchParams: Promis
         questionInitiale={(q ?? "").slice(0, 300)}
         conversation={conversation}
         historique={historique}
+        suggestions={questions}
       />
     </>
   );
