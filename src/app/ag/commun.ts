@@ -19,7 +19,7 @@ export function terminer(erreur: unknown) {
 }
 
 /** Table absente tant que la migration du module n'est pas appliquée. */
-export const inactif = (code?: string) => code === "PGRST205" || code === "42P01";
+export { inactif } from "@/lib/supabase/inactif";
 
 export const dateFr = (jour: string) => new Date(jour).toLocaleDateString("fr-FR", { timeZone: "UTC" });
 
