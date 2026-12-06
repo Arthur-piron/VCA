@@ -50,3 +50,14 @@ Travail direct sur `main`, sans PR ni branche, commits Conventional Commits. Cha
 ## Bilan final
 
 Toutes les fonctionnalités ci-dessus sont sur `main` et sur le fork. Tests : 108 passent, build OK. Recette en lecture seule de https://vca-ten.vercel.app : 21 pages OK à 1280px et 390px. Non testés à la main : exports CSV (boutons), score de préparation (jauge), envoi réel du récap hebdo. Reste à faire : migrations SQL, Vercel d'origine, tests e2e (voir plus haut).
+
+## Lot 3 (nuit avancée)
+
+- **Passation** : fiche de départ d'un membre du bureau (`/passation/mandat`), checklist de passation par poste qui crée des tâches sans doublons (`/passation/checklist`, création réelle non testée).
+- **Assistant** : questions suggérées selon le rôle et le contenu de l'asso.
+- **Fédération** : comparatif des assos d'un espace (`/espaces/[espace]/federation`).
+- **Import CSV** adhésions et matériel avec aperçu (`/import/[type]`, aucun import réel lancé).
+- **Événements** : pré-remplissage du formulaire depuis un texte libre (IA, non testée en réel).
+- **Bot Discord** : commandes `/prochains` et `/obligations`.
+- **Accessibilité** : `aria-current`, focus des modales, annonce des réponses de l'assistant. **Français** : fin du vouvoiement.
+- Liste restante : annuaire du bureau et états de chargement/erreur (en cours), rappels d'obligations par mail, doublons `inactif()` / `envoyerEmails`.
