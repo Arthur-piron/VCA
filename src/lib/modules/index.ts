@@ -59,6 +59,8 @@ export const MODULES: Module[] = [
   { id: "adhesions", nom: "Adhésions", description: "Adhérents et cotisations.", icone: "carte", categorie: "gestion", routes: ["/adhesions"] },
   { id: "contrats", nom: "Contrats", description: "Contrats et leurs échéances.", icone: "tampon", categorie: "gestion", routes: ["/contrats"] },
 
+  { id: "impact", nom: "Impact", description: "Chiffres d’impact sur 12 mois et résumé pour les subventions.", icone: "coeur", categorie: "gestion", routes: ["/impact"], roles: ["admin_espace", "bureau"] },
+
   // Réseau
   { id: "partenaires", nom: "Partenaires", description: "Contacts, conventions et suivi.", icone: "poignee", categorie: "reseau", routes: ["/partenaires"] },
   { id: "entraide", nom: "Entraide", description: "Compétences et matériel partagés entre assos.", icone: "coeur", categorie: "reseau", routes: ["/entraide"] },
