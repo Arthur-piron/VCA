@@ -14,3 +14,5 @@ export { detecterContradictions } from "./coherence";
 export type { Contradiction } from "./coherence";
 export { extraireEcheances } from "./echeances";
 export type { EcheanceProposee } from "./echeances";
+export { extraireEvenementTexte, parserEvenementTexte } from "./evenement-texte";
+export type { EvenementExtrait } from "./evenement-texte";
