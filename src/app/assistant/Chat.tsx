@@ -111,7 +111,7 @@ export function Chat({
         </Card>
       )}
       {echanges.map((x, i) => (
-        <div key={i} className="flex flex-col gap-2">
+        <div key={i} className="flex flex-col gap-2" aria-live={i === echanges.length - 1 ? "polite" : undefined}>
           <p className="self-end rounded-carte bg-moutarde px-4 py-2 font-semibold">{x.question}</p>
           <Card ombre>
             {x.erreur ? (
