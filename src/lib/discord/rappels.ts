@@ -1,6 +1,7 @@
 /** Rappels J-7 / J-1 (serveur uniquement, lancés par le cron quotidien). */
 
 import { formaterPeriode } from "@/app/evenements/dates";
+import { envoyerEmails } from "@/lib/email";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { envoyerWebhook, manquantes, webhookAsso } from "./index";
 
@@ -19,24 +20,6 @@ type Evenement = {
 };
 
 const jourParis = (d: Date) => Date.parse(d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" }));
-
-async function envoyerEmails(destinataires: string[], sujet: string, texte: string) {
-  const cle = process.env.RESEND_API_KEY;
-  if (!cle) throw new Error("RESEND_API_KEY manquante");
-  const from = process.env.RESEND_FROM || "AssoHUB <onboarding@resend.dev>";
-  // Un email par personne : les adresses ne sont pas partagées. 100 max par lot.
-  for (let i = 0; i < destinataires.length; i += 100) {
-    const reponse = await fetch("https://api.resend.com/emails/batch", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
-      body: JSON.stringify(
-        destinataires.slice(i, i + 100).map((to) => ({ from, to: [to], subject: sujet, text: texte })),
-      ),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!reponse.ok) throw new Error(`Resend ${reponse.status}: ${(await reponse.text()).slice(0, 200)}`);
-  }
-}
 
 async function emailsDeLAsso(assoId: string): Promise<string[]> {
   const { data, error } = await createAdminClient()

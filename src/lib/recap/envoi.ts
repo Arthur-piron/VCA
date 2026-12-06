@@ -1,6 +1,7 @@
 /** Collecte et envoi du récap hebdomadaire (serveur uniquement, lancé par le cron du lundi). */
 
 import { envoyerWebhook, webhookAsso } from "@/lib/discord";
+import { envoyerEmails } from "@/lib/email";
 import { schemaAbsent } from "@/lib/supabase/absent";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
@@ -34,22 +35,6 @@ async function lire<T>(nom: string, requete: PromiseLike<{ data: unknown; error:
 }
 
 const parAsso = <T>(lignes: Ligne<T>[], id: string) => lignes.filter((l) => l.asso_id === id);
-
-async function envoyerEmails(destinataires: string[], sujet: string, texte: string) {
-  const cle = process.env.RESEND_API_KEY;
-  if (!cle) throw new Error("RESEND_API_KEY manquante");
-  // Même expéditeur que les rappels J-7 / J-1.
-  const from = process.env.RESEND_FROM || "AssoHUB <onboarding@resend.dev>";
-  for (let i = 0; i < destinataires.length; i += 100) {
-    const reponse = await fetch("https://api.resend.com/emails/batch", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
-      body: JSON.stringify(destinataires.slice(i, i + 100).map((to) => ({ from, to: [to], subject: sujet, text: texte }))),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!reponse.ok) throw new Error(`Resend ${reponse.status}: ${(await reponse.text()).slice(0, 200)}`);
-  }
-}
 
 /** Ce qui arrive dans les 7 prochains jours, pour chaque asso. */
 export async function collecterRecaps(maintenant: Date): Promise<(EntreesRecap & { assoId: string; emails: string[] })[]> {
