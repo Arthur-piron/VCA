@@ -118,13 +118,13 @@ export default async function PageCalendrier({
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <nav aria-label="Vue" className="flex gap-2">
           {Object.entries(VUES).map(([cle, nom]) => (
-            <Link key={cle} className={cle === vue ? actif : bouton} href={lien({ vue: cle })}>{nom}</Link>
+            <Link key={cle} aria-current={cle === vue ? "page" : undefined} className={cle === vue ? actif : bouton} href={lien({ vue: cle })}>{nom}</Link>
           ))}
         </nav>
         <nav aria-label="Filtrer par asso" className="flex flex-wrap gap-2">
-          <Link className={filtre ? bouton : actif} href={lien({ asso: "" })}>Toutes</Link>
+          <Link aria-current={filtre ? undefined : "page"} className={filtre ? bouton : actif} href={lien({ asso: "" })}>Toutes</Link>
           {assos.map(([id, nom]) => (
-            <Link key={id} className={id === filtre ? actif : bouton} href={lien({ asso: id })}>{nom}</Link>
+            <Link key={id} aria-current={id === filtre ? "page" : undefined} className={id === filtre ? actif : bouton} href={lien({ asso: id })}>{nom}</Link>
           ))}
         </nav>
       </div>
