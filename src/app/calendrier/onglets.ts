@@ -3,5 +3,6 @@ export const ONGLETS_CALENDRIER = [
   { href: "/calendrier", label: "Agenda" },
   { href: "/calendrier/lieux", label: "Lieux" },
   { href: "/calendrier/obligations", label: "Obligations" },
+  { href: "/calendrier/annee", label: "Année" },
   { href: "/calendrier/echeances", label: "Échéances" },
 ];
