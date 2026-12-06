@@ -31,6 +31,7 @@ export default async function PageAdhesions({ searchParams }: { searchParams: Pr
         {data.length} adhérent(s) · {data.filter((a) => a.payee).length} à jour · {encaisse.toFixed(2)} € déclarés payés
       </p>
       <ExportCsv type="adhesions" />
+      <a href="/import/adhesions" className="self-start font-semibold underline">Importer un CSV avec aperçu</a>
       <Card>
         <form action={importer} className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1">

@@ -29,6 +29,7 @@ export default async function PageMateriel({ searchParams }: { searchParams: Pro
       </Titre>
       {erreur && <Alerte ton="erreur">Impossible : vérifie le stock disponible, les champs et tes droits.</Alerte>}
       {ecrit && <ExportCsv type="materiel" />}
+      {ecrit && <a href="/import/materiel" className="self-start font-semibold underline">Importer un CSV avec aperçu</a>}
       {inventaire.data.length === 0 && <EtatVide>Aucun matériel déclaré.</EtatVide>}
       {inventaire.data.map((m) => {
         const sorties = prets.filter((p) => p.materiel_id === m.id);
