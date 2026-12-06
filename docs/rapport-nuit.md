@@ -45,3 +45,8 @@ Travail direct sur `main`, sans PR ni branche, commits Conventional Commits. Cha
 - **Premiers pas** : carte repliable sur l'accueil pour les nouveaux membres (cookie `pp_vues`, masquable).
 - **Récap hebdo** : section des obligations en retard ou à venir sous 30 jours.
 - **Déploiement de test** : fork `Arthur-piron/VCA` sur https://vca-ten.vercel.app (remote git `fork`). Je pousse sur le vrai dépôt puis sur le fork.
+- **Recherche globale** (Ctrl K) étendue aux obligations (bureau et admin d'espace) et aux pages d'aide, résultats groupés par type.
+
+## Bilan final
+
+Toutes les fonctionnalités ci-dessus sont sur `main` et sur le fork. Tests : 108 passent, build OK. Recette en lecture seule de https://vca-ten.vercel.app : 21 pages OK à 1280px et 390px. Non testés à la main : exports CSV (boutons), score de préparation (jauge), envoi réel du récap hebdo. Reste à faire : migrations SQL, Vercel d'origine, tests e2e (voir plus haut).
