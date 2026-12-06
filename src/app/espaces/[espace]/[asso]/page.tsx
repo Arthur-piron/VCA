@@ -41,6 +41,9 @@ export default async function PageAsso({
           Paramètres
         </Link>
       )}
+      <Link href={`/espaces/${espace.slug}/${asso.slug}/bureau`} className="ml-3 text-sm underline">
+        Annuaire du bureau
+      </Link>
       <Titre>{asso.nom}</Titre>
       <p className="mt-3">
         <Badge>{asso.type}</Badge> {asso.description}
