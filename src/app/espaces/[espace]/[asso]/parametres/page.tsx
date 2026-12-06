@@ -40,7 +40,7 @@ export default async function PageParametres({ params }: { params: Promise<{ esp
     <>
       {retour}
       <div className="mt-2">
-        <Titre icone="reglage" sousTitre="Ce que tes membres voient, et où partent vos annonces.">
+        <Titre icone="reglage" sousTitre="Ce que tes membres voient, et où partent tes annonces.">
           Paramètres de {asso.nom}
         </Titre>
       </div>

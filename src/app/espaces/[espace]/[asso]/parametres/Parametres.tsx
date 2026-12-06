@@ -45,7 +45,7 @@ export function Parametres({
             defaultValue={description}
             rows={4}
             maxLength={500}
-            placeholder="Qui êtes-vous, que faites-vous ?"
+            placeholder="Qui es-tu, que fais-tu ?"
           />
           <div className="flex flex-wrap items-end gap-4">
             <div className="min-w-60 flex-1">
