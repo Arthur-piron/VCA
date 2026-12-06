@@ -1,3 +1,5 @@
+import { finsDeMandat, phraseFinMandat } from "../passation/fins-mandat.ts";
+
 const JOUR = 86_400_000;
 
 /** Jours restants avant une date `AAAA-MM-JJ` (négatif si dépassée). */
@@ -81,4 +83,18 @@ export function alertesPassation(
   }
 
   return alertes;
+}
+
+/**
+ * Alerte de fin de mandat : un mandat finit dans moins de 60 jours, ou un poste est vacant.
+ * Une alerte par mandat (vers la fiche mandat) et une pour la checklist de passation.
+ */
+export function alertesFinMandat(mandats: MandatAlerte[], maintenant: Date): AlertePassation[] {
+  const aujourdhui = maintenant.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+  const fins = finsDeMandat(mandats, aujourdhui);
+  if (fins.length === 0) return [];
+  return [
+    ...fins.map((f) => ({ type: "Fin de mandat", titre: `${f.poste} (${f.personne})`, detail: phraseFinMandat(f), href: "/passation/mandat", reste: f.reste })),
+    { type: "Passation", titre: "Checklist de passation", detail: "prépare la transmission avant la fin de mandat", href: "/passation/checklist", reste: fins[0].reste },
+  ];
 }

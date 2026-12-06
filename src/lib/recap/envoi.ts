@@ -45,7 +45,7 @@ export async function collecterRecaps(maintenant: Date): Promise<(EntreesRecap &
   const { data: assos, error } = await supabase.from("assos").select("id, nom").order("nom");
   if (error) throw new Error(`assos: ${error.message}`);
 
-  const [evenements, taches, echeances, bureaux] = await Promise.all([
+  const [evenements, taches, echeances, bureaux, mandats] = await Promise.all([
     lire<{ titre: string; debut: string; lieu: string | null }>(
       "evenements",
       supabase.from("evenements").select("asso_id, titre, debut, lieu").gte("debut", maintenant.toISOString()).lt("debut", fin),
@@ -68,6 +68,10 @@ export async function collecterRecaps(maintenant: Date): Promise<(EntreesRecap &
       "membres",
       supabase.from("membres").select("asso_id, profiles(email)").eq("role", "bureau"),
     ),
+    lire<{ poste: string; personne: string; fin: string | null }>(
+      "mandats",
+      supabase.from("mandats").select("asso_id, poste, personne, fin").not("fin", "is", null),
+    ),
   ]);
 
   return assos.map((a) => ({
@@ -76,6 +80,7 @@ export async function collecterRecaps(maintenant: Date): Promise<(EntreesRecap &
     evenements: parAsso(evenements, a.id),
     taches: parAsso(taches, a.id).map((t) => ({ titre: t.titre, echeance: t.echeance, responsable: t.profiles?.nom ?? null })),
     echeances: parAsso(echeances, a.id),
+    mandats: parAsso(mandats, a.id).map((m) => ({ poste: m.poste, personne: m.personne, fin: m.fin })),
     emails: [...new Set(parAsso(bureaux, a.id).flatMap((m) => m.profiles?.email ?? []))],
   }));
 }

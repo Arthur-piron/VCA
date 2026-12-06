@@ -1,5 +1,7 @@
 /** Récap hebdomadaire d'une asso : fonctions pures (aucun accès réseau ni base), testables seules. */
 
+import { lignesFinsMandat } from "../passation/fins-mandat.ts";
+
 export const JOURS_RECAP = 7;
 const FUSEAU = "Europe/Paris";
 const MAX_PAR_SECTION = 8;
@@ -10,11 +12,15 @@ export type RecapEvenement = { titre: string; debut: string; lieu: string | null
 export type RecapTache = { titre: string; echeance: string | null; responsable: string | null };
 export type RecapEcheance = { titre: string; echeance: string };
 
+export type RecapMandat = { poste: string; personne: string; fin: string | null };
+
 export type EntreesRecap = {
   asso: string;
   evenements: RecapEvenement[];
   taches: RecapTache[];
   echeances: RecapEcheance[];
+  /** Mandats du bureau (fin proche ou poste vacant) ; absent si la table n'existe pas. */
+  mandats?: RecapMandat[];
 };
 
 export type Recap = {
@@ -85,6 +91,7 @@ export function composerRecap(entrees: EntreesRecap, aujourdhui: string): Recap 
     { titre: "Événements", lignes: evenements },
     { titre: "Tâches à faire", lignes: taches },
     { titre: "Échéances", lignes: echeances },
+    { titre: "Fins de mandat", lignes: lignesFinsMandat(entrees.mandats ?? [], aujourdhui).map(nettoyer) },
   ].filter((s) => s.lignes.length > 0);
 
   const asso = nettoyer(entrees.asso);

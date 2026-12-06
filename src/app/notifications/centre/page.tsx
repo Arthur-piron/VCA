@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Badge, Card, EtatVide, Titre } from "@/components/ui";
 import { requireMember } from "@/lib/auth";
 import { getAssoActive } from "@/lib/espaces";
-import { alertesPassation, dansLePreavis, joursRestants, parUrgence } from "@/lib/notifications/regles";
+import { alertesFinMandat, alertesPassation, dansLePreavis, joursRestants, parUrgence } from "@/lib/notifications/regles";
 import { schemaAbsent } from "@/lib/supabase/absent";
 import { createClient } from "@/lib/supabase/server";
 import { conflitsAVenir } from "../../calendrier/avenir";
@@ -79,6 +79,7 @@ export default async function Notifications() {
           },
           maintenant,
         ),
+        ...alertesFinMandat(mandats.data ?? [], maintenant),
       );
     }
   }

@@ -3,7 +3,7 @@ import { Badge, Card } from "@/components/ui";
 import type { Preparation as Prep } from "@/lib/passation/preparation";
 
 /** Jauge de préparation (0-100 %) et liste de ce qui reste à faire. */
-export function Preparation({ prep }: { prep: Prep }) {
+export function Preparation({ prep, finMandat }: { prep: Prep; finMandat?: number }) {
   const aFaire = prep.criteres.filter((c) => c.action);
   return (
     <Card ombre>
@@ -19,7 +19,14 @@ export function Preparation({ prep }: { prep: Prep }) {
       >
         <span className="block h-full bg-sauge transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${prep.score}%` }} />
       </div>
-      <p className="mt-2 font-semibold">{prep.score} % prêt</p>
+      <p className="mt-2 flex flex-wrap items-center gap-2 font-semibold">
+        {prep.score} % prêt
+        {finMandat !== undefined && (
+          <Link href="/passation/mandat">
+            <Badge ton="moutarde">{finMandat === 0 ? "Un mandat se termine aujourd'hui" : `Un mandat se termine dans ${finMandat} j`}</Badge>
+          </Link>
+        )}
+      </p>
       <h3 className="mb-2 mt-4 text-xl">À faire pour être prêt</h3>
       {aFaire.length === 0 ? (
         <p>Tout est en place : tu peux passer la main sereinement.</p>

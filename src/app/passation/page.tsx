@@ -9,6 +9,7 @@ import { ONGLETS_PASSATION } from "./onglets";
 import { Preparation } from "./Preparation";
 import { POSTES } from "./postes";
 import { calculerPreparation, type Preparation as Prep } from "@/lib/passation/preparation";
+import { finsDeMandat } from "@/lib/passation/fins-mandat";
 import { schemaAbsent } from "@/lib/supabase/absent";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -48,6 +49,12 @@ export default async function PagePassation() {
   const passations = (data ?? []) as PassationData[];
   const peut = m.role === "bureau" || m.role === "ancien";
   const prep = m.assoId && peut ? await lire(supabase, m.assoId) : null;
+  // Mandats qui se terminent bientôt (table absente = rien à signaler).
+  const mandats = m.assoId && peut ? await supabase.from("mandats").select("poste, personne, fin").eq("asso_id", m.assoId) : null;
+  const fins =
+    mandats && !mandats.error
+      ? finsDeMandat(mandats.data ?? [], new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" })).filter((f) => !f.vacant)
+      : [];
   return (
     <>
       <Titre
@@ -62,7 +69,7 @@ export default async function PagePassation() {
         <EtatVide>Réservé au bureau et aux anciens.</EtatVide>
       ) : (
         <div className="flex max-w-3xl flex-col gap-6">
-          {prep && <Preparation prep={prep} />}
+          {prep && <Preparation prep={prep} finMandat={fins[0]?.reste} />}
           <Demarrer />
           {passations.length === 0 && <EtatVide>Aucune passation en cours : choisis un poste pour commencer.</EtatVide>}
           {passations.map((p) => <Passation key={p.id} p={p} />)}
